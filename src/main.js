@@ -124,5 +124,14 @@ function showProducts() {
     };
   });
 }
-
+const courierSection = document.createElement("section");
+courierSection.className = "couriers";
+courierSection.innerHTML = `
+  <h2>Kuryelerimiz</h2>
+  <div class="courier-list">
+    <div class="courier-card">🛵 <b>Metin</b></div>
+    <div class="courier-card">🛵 <b>Ferhat</b></div>
+  </div>
+`;
+app.appendChild(courierSection);
 load();
