@@ -63,11 +63,15 @@ function render() {
     '<nav class="categories" id="categories"><button data-category="all" class="'+(category==="all"?"selected":"")+'">Tümü</button>'+
     categories.map(c => '<button data-category="'+esc(c.id)+'" class="'+(String(category)===String(c.id)?"selected":"")+'">'+esc(c.name)+'</button>').join("")+'</nav>'+
     '<section class="section-head products-head"><div><p class="eyebrow">ALIŞVERİŞE BAŞLA</p><h2>Ürünler</h2></div><input id="search" type="search" placeholder="Ürün ara..." value="'+esc(search)+'"></section>'+
-    '<section class="products">'+(shown.length ? shown.map(p =>
-      '<article class="product"><div class="product-image">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'">':'<span>🛍️</span>')+'</div>'+
+    '<section class="products">'+(shown.length ? shown.map(p => {
+      const inCart=cart.find(x=>String(x.id)===String(p.id));
+      const quantityControl=inCart
+        ? '<div class="product-quantity"><button type="button" data-dec="'+esc(p.id)+'" aria-label="Azalt">−</button><span>'+inCart.qty+'</span><button type="button" data-inc="'+esc(p.id)+'" aria-label="Arttır">+</button></div>'
+        : '<button data-add="'+esc(p.id)+'">Ekle +</button>';
+      return '<article class="product"><div class="product-image">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'">':'<span>🛍️</span>')+'</div>'+
       '<div class="product-info"><h3>'+esc(p.name)+'</h3>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+
-      '<div class="product-bottom"><b>'+money(p.price)+'</b><button data-add="'+esc(p.id)+'">Ekle +</button></div></div></article>'
-    ).join("") : '<div class="empty">'+(configured?"Henüz ürün bulunamadı.":"Ürünleri görmek için Supabase bağlantısı gerekli.")+'</div>')+'</section></main>'+
+      '<div class="product-bottom"><b>'+money(p.price)+'</b>'+quantityControl+'</div></div></article>';
+    }).join("") : '<div class="empty">'+(configured?"Henüz ürün bulunamadı.":"Ürünleri görmek için Supabase bağlantısı gerekli.")+'</div>')+'</section></main>'+
 
     '<div class="modal-backdrop" id="backdrop" hidden><section class="cart-modal" role="dialog" aria-modal="true" aria-label="Sepetim">'+
     '<div class="modal-title"><h2>Sepetim</h2><button id="close-cart" class="icon-btn" type="button">✕</button></div>'+
@@ -83,6 +87,8 @@ function render() {
 
   document.querySelectorAll("[data-category]").forEach(b => b.onclick = () => {category=b.dataset.category;render();});
   document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => add(b.dataset.add));
+  document.querySelectorAll("[data-inc]").forEach(b => b.onclick = () => add(b.dataset.inc));
+  document.querySelectorAll("[data-dec]").forEach(b => b.onclick = () => decrease(b.dataset.dec));
   document.querySelector("#search").oninput = e => {search=e.target.value;render();const i=document.querySelector("#search");i.focus();i.setSelectionRange(search.length,search.length);};
   document.querySelector("#top-cart").onclick = openCart;
   document.querySelector("#close-cart").onclick = closeCart;
@@ -96,6 +102,11 @@ function add(id) {
   const found=cart.find(x=>String(x.id)===String(id));
   if(found)found.qty++;else cart.push({id:p.id,name:p.name,price:Number(p.price),qty:1});
   render();toast("Ürün sepete eklendi.");
+}
+function decrease(id) {
+  const found=cart.find(x=>String(x.id)===String(id)); if(!found)return;
+  if(found.qty<=1)cart=cart.filter(x=>String(x.id)!==String(id));else found.qty--;
+  render();
 }
 function openCart(){document.querySelector("#backdrop").hidden=false;if(!map) {if(window.L)setupMap();} else setTimeout(()=>map.invalidateSize(),150);}
 function closeCart(){document.querySelector("#backdrop").hidden=true;}
