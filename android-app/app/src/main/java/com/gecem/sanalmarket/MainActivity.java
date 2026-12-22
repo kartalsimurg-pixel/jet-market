@@ -9,6 +9,7 @@ import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.WebChromeClient;
+import android.webkit.ConsoleMessage;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -75,6 +76,13 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onConsoleMessage(ConsoleMessage message) {
+                if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                    showError("Sayfa JavaScript hatası: " + message.message() +
+                            "\nDosya: " + message.sourceId() + ":" + message.lineNumber());
+                }
+                return true;
+            }
             @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
                 Uri uri = Uri.parse(origin);
                 boolean trusted = "https".equals(uri.getScheme()) &&
@@ -100,7 +108,11 @@ public class MainActivity extends Activity {
                 return handleUrl(url);
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
-                if (request.isForMainFrame()) showError();
+                if (request.isForMainFrame()) showError("Sayfa yüklenemedi: " + error.getDescription());
+            }
+            @Override public void onReceivedHttpError(WebView view, WebResourceRequest request, android.webkit.WebResourceResponse response) {
+                if (request.isForMainFrame()) showError("Sunucu hatası: HTTP " + response.getStatusCode() +
+                        " (" + response.getReasonPhrase() + ")");
             }
         });
         setContentView(webView);
@@ -125,13 +137,13 @@ public class MainActivity extends Activity {
         return false;
     }
 
-    private void showError() {
+    private void showError(String detail) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(40, 80, 40, 40);
         box.setBackgroundColor(Color.WHITE);
         TextView message = new TextView(this);
-        message.setText("Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+        message.setText("GECEM SANAL MARKET açılamadı.\n\n" + detail);
         message.setTextColor(Color.DKGRAY);
         message.setTextSize(18);
         Button retry = new Button(this);
