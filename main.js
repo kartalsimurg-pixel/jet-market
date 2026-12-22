@@ -28,18 +28,18 @@ function render() {
   app.innerHTML = `
     <header class="top">
       <div class="top-inner">
-        <a class="brand" href="#"><span class="brand-mark">J</span><span>JET <b>MARKET</b></span></a>
+        <a class="brand" href="#"><span class="brand-mark">J</span><span>GECEM <b>SANAL MARKET</b></span></a>
         <a class="whatsapp" href="https://wa.me/905380457233" target="_blank" rel="noreferrer">WhatsApp</a>
       </div>
     </header>
     <main>
       <section class="hero">
         <div><p class="eyebrow">ALIŞVERİŞİN KOLAY YOLU</p><h1>İhtiyacın olan<br><span>kapında.</span></h1>
-        <p class="hero-copy">JET MARKET ile market alışverişini kolayca yap.</p></div>
+        <p class="hero-copy">GECEM SANAL MARKET ile market alışverişini kolayca yap.</p></div>
         <div class="hero-bag" aria-hidden="true">🛒</div>
       </section>
       ${!configured ? `<div class="notice">Site bağlantısı henüz yapılmadı. Önce .env dosyasına Supabase bilgileri eklenmeli.</div>` : ""}
-      <section class="section-head"><div><p class="eyebrow">JET MARKET</p><h2>Kategoriler</h2></div></section>
+      <section class="section-head"><div><p class="eyebrow">GECEM SANAL MARKET</p><h2>Kategoriler</h2></div></section>
       <nav class="categories" id="categories">
         <button class="${activeCategory === "all" ? "selected" : ""}" data-cat="all">Tümü</button>
         ${categories.map(c => `<button class="${activeCategory === c.id ? "selected" : ""}" data-cat="${c.id}">${escapeHtml(c.name)}</button>`).join("")}
@@ -76,7 +76,7 @@ function render() {
       </section>
     </div>
     <div id="toast" class="toast" role="status"></div>
-    <footer>© ${new Date().getFullYear()} JET MARKET · İyi alışverişler.</footer>
+    <footer>© ${new Date().getFullYear()} GECEM SANAL MARKET · İyi alışverişler.</footer>
   `;
 
   document.querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => {
