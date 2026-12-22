@@ -5,7 +5,8 @@ import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.View;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.WebChromeClient;
@@ -25,9 +26,10 @@ public class MainActivity extends Activity {
     private static final String HOME = "https://jet-market-site.vercel.app/";
     private static final int PERMISSION_REQUEST = 7101;
     private WebView webView;
-    private LinearLayout errorView;
     private GeolocationPermissions.Callback pendingGeoCallback;
     private String pendingGeoOrigin;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private boolean pageFinished = false;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -50,7 +52,6 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33 &&
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             permissions.add(Manifest.permission.POST_NOTIFICATIONS);
-
         if (!permissions.isEmpty())
             requestPermissions(permissions.toArray(new String[0]), PERMISSION_REQUEST);
     }
@@ -78,22 +79,23 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage message) {
                 if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
-                    showError("Sayfa JavaScript hatası: " + message.message() +
+                    showError("JavaScript hatası: " + message.message() +
                             "\nDosya: " + message.sourceId() + ":" + message.lineNumber());
                 }
                 return true;
+            }
+            @Override public void onProgressChanged(WebView view, int progress) {
+                if (progress == 100) {
+                    handler.postDelayed(() -> inspectRenderedPage(), 4000);
+                }
             }
             @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
                 Uri uri = Uri.parse(origin);
                 boolean trusted = "https".equals(uri.getScheme()) &&
                         "jet-market-site.vercel.app".equals(uri.getHost());
-                if (!trusted) {
-                    callback.invoke(origin, false, false);
-                    return;
-                }
-                if (hasLocationPermission()) {
-                    callback.invoke(origin, true, false);
-                } else {
+                if (!trusted) { callback.invoke(origin, false, false); return; }
+                if (hasLocationPermission()) callback.invoke(origin, true, false);
+                else {
                     pendingGeoOrigin = origin;
                     pendingGeoCallback = callback;
                     requestAppPermissions();
@@ -107,6 +109,13 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return handleUrl(url);
             }
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                pageFinished = false;
+            }
+            @Override public void onPageFinished(WebView view, String url) {
+                pageFinished = true;
+                handler.postDelayed(() -> inspectRenderedPage(), 4000);
+            }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
                 if (request.isForMainFrame()) showError("Sayfa yüklenemedi: " + error.getDescription());
             }
@@ -116,6 +125,35 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(webView);
+    }
+
+    private void inspectRenderedPage() {
+        if (webView == null || isFinishing() || !pageFinished) return;
+        String script = "(function(){var a=document.getElementById('app');return JSON.stringify({ready:document.readyState,url:location.href,title:document.title,appFound:!!a,appChildren:a?a.children.length:-1,appText:a?(a.innerText||'').slice(0,300):'',bodyText:(document.body.innerText||'').slice(0,300),bodyHeight:document.body.scrollHeight});})()";
+        webView.evaluateJavascript(script, value -> {
+            if (value == null) return;
+            try {
+                String decoded = value;
+                if (decoded.startsWith("\"") && decoded.endsWith("\""))
+                    decoded = decoded.substring(1, decoded.length() - 1)
+                            .replace("\\n", "\n").replace("\\\"", "\"").replace("\\\\", "\\");
+                org.json.JSONObject data = new org.json.JSONObject(decoded);
+                String bodyText = data.optString("bodyText", "").trim();
+                int children = data.optInt("appChildren", -1);
+                int height = data.optInt("bodyHeight", 0);
+                if (bodyText.isEmpty() && (children <= 0 || height <= 0)) {
+                    showError("WebView adresi açtı fakat sayfa içeriği oluşmadı.\n\n" +
+                            "Hazır olma: " + data.optString("ready") +
+                            "\nBaşlık: " + data.optString("title") +
+                            "\nUygulama alanı bulundu: " + data.optBoolean("appFound") +
+                            "\nUygulama öğe sayısı: " + children +
+                            "\nSayfa yüksekliği: " + height +
+                            "\nAdres: " + data.optString("url"));
+                }
+            } catch (Exception e) {
+                showError("Sayfa kontrol edilemedi: " + e.getMessage() + "\nHam sonuç: " + value);
+            }
+        });
     }
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
@@ -129,7 +167,10 @@ public class MainActivity extends Activity {
     }
 
     private boolean handleUrl(String url) {
-        if (url.startsWith("https://") && (url.contains("jet-market-site.vercel.app") || url.contains("supabase.co"))) return false;
+        Uri uri = Uri.parse(url);
+        String host = uri.getHost() == null ? "" : uri.getHost();
+        if ("https".equals(uri.getScheme()) &&
+                (host.equals("jet-market-site.vercel.app") || host.endsWith(".supabase.co"))) return false;
         if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("whatsapp://") || url.startsWith("tel:") || url.startsWith("mailto:")) {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
             return true;
@@ -143,12 +184,12 @@ public class MainActivity extends Activity {
         box.setPadding(40, 80, 40, 40);
         box.setBackgroundColor(Color.WHITE);
         TextView message = new TextView(this);
-        message.setText("GECEM SANAL MARKET açılamadı.\n\n" + detail);
+        message.setText("GECEM SANAL MARKET açılış kontrolü\n\n" + detail);
         message.setTextColor(Color.DKGRAY);
-        message.setTextSize(18);
+        message.setTextSize(16);
         Button retry = new Button(this);
         retry.setText("Tekrar dene");
-        retry.setOnClickListener(v -> { setContentView(webView); webView.loadUrl(HOME); });
+        retry.setOnClickListener(v -> { pageFinished = false; setContentView(webView); webView.loadUrl(HOME); });
         box.addView(message);
         box.addView(retry);
         setContentView(box);
@@ -165,6 +206,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
         if (webView != null) { webView.stopLoading(); webView.destroy(); }
         super.onDestroy();
     }
