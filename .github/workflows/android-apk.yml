@@ -32,6 +32,9 @@ jobs:
           npm install --save-dev @capacitor/cli
 
       - name: Build website
+        env:
+          VITE_SUPABASE_URL: https://vphynlvdlagoamhkhbjy.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_74RCKHpXu7d5SJI5De5DaQ_zNMlG0Z3
         run: npm run build
 
       - name: Create Android project
