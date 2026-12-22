@@ -10,11 +10,41 @@ const db = configured ? createClient(url, key) : null;
 const app = document.querySelector("#app");
 const WHATSAPP = "905380457233";
 let categories = [], products = [], cart = [], category = "all", search = "";
-let map = null, marker = null, selectedCoords = null;
+let map = null, marker = null, selectedCoords = null, deliveryKm = null, deliveryFee = 0;
 
 const money = n => new Intl.NumberFormat("tr-TR", {style:"currency",currency:"TRY"}).format(Number(n || 0));
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const total = () => cart.reduce((s,x) => s + x.price*x.qty, 0);
+const deliveryPrice = km => km <= 5 ? 100 : 100 + Math.ceil(km - 5) * 10;
+let storeCoords = null;
+function updateDelivery() {
+  const fee=document.querySelector("#delivery-fee"), distance=document.querySelector("#delivery-distance"), grand=document.querySelector("#grand-total");
+  if(fee)fee.textContent=deliveryKm===null?"Konum seçilmedi":money(deliveryFee);
+  if(distance)distance.textContent=deliveryKm===null?"Hesaplanmadı":deliveryKm.toFixed(1)+" km";
+  if(grand)grand.textContent=money(total()+deliveryFee);
+}
+async function calculateDelivery(lat,lng) {
+  deliveryKm=null;deliveryFee=0;updateDelivery();
+  const status=document.querySelector("#map-status");
+  try {
+    if(!storeCoords) {
+      const geo=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent("GAP Mahallesi, Batman Merkez, Batman, Türkiye"));
+      const places=await geo.json();
+      if(!places.length)throw new Error("Market adresi bulunamadı");
+      storeCoords={lat:Number(places[0].lat),lng:Number(places[0].lon)};
+    }
+    const route=await fetch("https://router.project-osrm.org/route/v1/driving/"+storeCoords.lng+","+storeCoords.lat+";"+lng+","+lat+"?overview=false");
+    const data=await route.json();
+    if(data.code!=="Ok"||!data.routes?.length)throw new Error("Rota bulunamadı");
+    deliveryKm=data.routes[0].distance/1000;
+    deliveryFee=deliveryPrice(deliveryKm);
+    updateDelivery();
+    if(status)status.textContent="Yol mesafesi: "+deliveryKm.toFixed(1)+" km · Teslimat: "+money(deliveryFee);
+  } catch(err) {
+    deliveryKm=null;deliveryFee=0;updateDelivery();
+    if(status)status.textContent="Yol mesafesi hesaplanamadı. Biraz sonra tekrar konum seçin.";
+  }
+}
 
 function cartHtml() {
   if (!cart.length) return '<p class="empty">Sepetiniz henüz boş.</p>';
@@ -41,7 +71,7 @@ function render() {
 
     '<div class="modal-backdrop" id="backdrop" hidden><section class="cart-modal" role="dialog" aria-modal="true" aria-label="Sepetim">'+
     '<div class="modal-title"><h2>Sepetim</h2><button id="close-cart" class="icon-btn" type="button">✕</button></div>'+
-    '<div id="cart-lines">'+cartHtml()+'</div><div class="cart-total"><span>Genel toplam</span><b>'+money(total())+'</b></div>'+
+    '<div id="cart-lines">'+cartHtml()+'</div><div class="delivery-summary"><div><span>Ürün toplamı</span><b>'+money(total())+'</b></div><div><span>Teslimat (<small id="delivery-distance">Hesaplanmadı</small>)</span><b id="delivery-fee">Konum seçilmedi</b></div><div class="cart-total"><span>Genel toplam</span><b id="grand-total">'+money(total())+'</b></div></div>'+
     '<form id="checkout"><h3>Teslimat bilgileri</h3><input name="customer_name" placeholder="Adınız soyadınız" required maxlength="120" autocomplete="name">'+
     '<input name="phone" placeholder="Telefon numaranız" required maxlength="30" inputmode="tel" autocomplete="tel">'+
     '<label for="customer-address">Teslimat adresi</label><textarea id="customer-address" name="address" placeholder="Haritadan konum seçin veya adresinizi yazın" required maxlength="1000"></textarea>'+
@@ -73,6 +103,7 @@ function toast(msg){const e=document.querySelector("#toast");e.textContent=msg;e
 
 function choosePoint(lat,lng) {
   selectedCoords={lat,lng};
+  calculateDelivery(lat,lng);
   if(marker)marker.setLatLng([lat,lng]);else marker=window.L.marker([lat,lng]).addTo(map);
   const status=document.querySelector("#map-status");
   status.textContent="Konum seçildi, adres getiriliyor...";
@@ -100,7 +131,8 @@ function setupMap() {
 }
 
 function loadLeaflet() {
-  const css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);
+  const css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";css.textContent += ".delivery-summary{padding:12px 0;border-top:1px solid #edf0f4}.delivery-summary>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0}.delivery-summary small{color:#788198}.cart-total{font-weight:700;border-top:1px solid #edf0f4;margin-top:5px;padding-top:10px}";
+document.head.appendChild(css);
   const script=document.createElement("script");script.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
   script.onload=()=>{if(!document.querySelector("#backdrop").hidden)setupMap();};
   script.onerror=()=>{const s=document.querySelector("#map-status");if(s)s.textContent="Harita yüklenemedi. Adresi elle yazabilirsiniz.";};
@@ -109,12 +141,13 @@ function loadLeaflet() {
 
 function sendOrder(e) {
   e.preventDefault();if(!cart.length)return toast("Sepetiniz boş.");
+  if(deliveryKm===null)return toast("Teslimat ücretini hesaplamak için haritadan konum seçin.");
   const data=new FormData(e.currentTarget);
   const name=String(data.get("customer_name")||"").trim(),phone=String(data.get("phone")||"").trim(),address=String(data.get("address")||"").trim();
   if(!name||!phone||!address)return toast("Lütfen teslimat bilgilerini doldurun.");
   let msg="GECEM MARKET SİPARİŞİ\n\n";
   cart.forEach(x=>{msg+=x.name+" x "+x.qty+" = "+money(x.price*x.qty)+"\n";});
-  msg+="\nTOPLAM: "+money(total())+"\n\nAd Soyad: "+name+"\nTelefon: "+phone+"\nAdres: "+address;
+  msg+="\nÜrün toplamı: "+money(total())+"\nTeslimat mesafesi: "+deliveryKm.toFixed(1)+" km\nTeslimat ücreti: "+money(deliveryFee)+"\nGENEL TOPLAM: "+money(total()+deliveryFee)+"\n\nAd Soyad: "+name+"\nTelefon: "+phone+"\nAdres: "+address;
   if(selectedCoords)msg+="\nHarita konumu: https://www.google.com/maps?q="+selectedCoords.lat+","+selectedCoords.lng;
   msg+="\nÖdeme: "+String(data.get("payment_method"))+"\n\nSiparişimi tamamlamak istiyorum.";
   window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer");
