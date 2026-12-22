@@ -28,7 +28,7 @@ function render() {
   app.innerHTML =
     '<header class="top"><div class="top-inner"><a class="brand" href="#"><span class="brand-mark">J</span><span>JET <b>MARKET</b></span></a><a class="whatsapp" href="https://wa.me/'+WHATSAPP+'" target="_blank" rel="noreferrer">WhatsApp</a></div></header>'+
     '<main><section class="hero"><div><p class="eyebrow">ALIŞVERİŞİN KOLAY YOLU</p><h1>İhtiyacın olan<br><span>kapında.</span></h1><p class="hero-copy">JET MARKET ile market alışverişini kolayca yap.</p></div><div class="hero-bag">🛒</div></section>'+
-    (!configured ? '<div class="notice">Supabase bağlantısı için Vercel ortam değişkenleri tanımlanmalı.</div>' : '')+
+    (!configured ? '<div class="notice">Supabase bağlantısı henüz yapılandırılmadı. Lütfen biraz sonra tekrar deneyin.</div>' : '')+
     '<section class="section-head"><div><p class="eyebrow">JET MARKET</p><h2>Kategoriler</h2></div></section>'+
     '<nav class="categories" id="categories"><button data-category="all" class="'+(category==="all"?"selected":"")+'">Tümü</button>'+
     categories.map(c => '<button data-category="'+esc(c.id)+'" class="'+(String(category)===String(c.id)?"selected":"")+'">'+esc(c.name)+'</button>').join("")+'</nav>'+
@@ -121,14 +121,20 @@ function sendOrder(e) {
 }
 
 async function load() {
-  if(!configured){render();return;}
-  const results=await Promise.all([
-    db.from("categories").select("id,name").order("name"),
-    db.from("products").select("id,category_id,name,description,price,image_url,is_active").eq("is_active",true).order("name")
-  ]);
-  categories=results[0].data||[];products=results[1].data||[];
   render();
-  if(results[0].error||results[1].error){console.error(results[0].error||results[1].error);toast("Ürünler yüklenemedi. Supabase tablo ve erişim ayarlarını kontrol edin.");}
+  if(!configured){return;}
+  try {
+    const results=await Promise.all([
+      db.from("categories").select("id,name").order("name"),
+      db.from("products").select("id,category_id,name,description,price,image_url,is_active").eq("is_active",true).order("name")
+    ]);
+    categories=results[0].data||[];products=results[1].data||[];
+    render();
+    if(results[0].error||results[1].error){console.error(results[0].error||results[1].error);toast("Ürünler yüklenemedi. Supabase tablo ve erişim ayarlarını kontrol edin.");}
+  } catch(error) {
+    console.error(error);
+    toast("Supabase bağlantısı kurulamadı. Proje ayarlarını kontrol edin.");
+  }
 }
 
 const css=document.createElement("style");
