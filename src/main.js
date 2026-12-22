@@ -49,7 +49,7 @@ function render() {
     '<div id="delivery-map"></div><p id="map-status" class="small">Harita yükleniyor...</p>'+
     '<label for="payment-method">Ödeme yöntemi</label><select id="payment-method" name="payment_method"><option value="Kapıda nakit">Kapıda nakit</option><option value="Kapıda kart">Kapıda kart</option></select>'+
     '<button class="submit" type="submit" '+(cart.length?"":"disabled")+'>WhatsApp ile siparişi gönder</button><p class="small">Siparişiniz WhatsApp üzerinden işletmeye iletilir.</p></form>'+
-    '</section></div><div id="toast" class="toast" role="status"></div><footer>© '+new Date().getFullYear()+' JET MARKET · İyi alışverişler.</footer>';
+    '</section></div><div id="toast" class="toast" role="status"></div><footer><a class="footer-whatsapp" href="https://wa.me/'+WHATSAPP+'" target="_blank" rel="noreferrer">WhatsApp ile iletişim</a><p>© '+new Date().getFullYear()+' JET MARKET · İyi alışverişler.</p></footer>';
 
   document.querySelectorAll("[data-category]").forEach(b => b.onclick = () => {category=b.dataset.category;render();});
   document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => add(b.dataset.add));
