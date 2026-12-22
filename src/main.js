@@ -63,7 +63,65 @@ app.innerHTML = `
 
 <footer>© ${new Date().getFullYear()} JET MARKET</footer>
 `;
+const leafletCSS = document.createElement("link");
+leafletCSS.rel = "stylesheet";
+leafletCSS.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+document.head.appendChild(leafletCSS);
 
+const leafletScript = document.createElement("script");
+leafletScript.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+
+leafletScript.onload = () => {
+  deliveryMap = L.map("delivery-map").setView([37.25, 38.5], 7);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap"
+  }).addTo(deliveryMap);
+
+  deliveryMap.on("click", async event => {
+    const lat = event.latlng.lat;
+    const lng = event.latlng.lng;
+
+    selectedLocation = { lat, lng };
+
+    if (deliveryMarker) {
+      deliveryMarker.setLatLng(event.latlng);
+    } else {
+      deliveryMarker = L.marker(event.latlng).addTo(deliveryMap);
+    }
+
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`,
+        { headers: { "Accept-Language": "tr" } }
+      );
+
+      const data = await response.json();
+
+      document.querySelector("#customer-address").value =
+        data.display_name || `${lat}, ${lng}`;
+    } catch (error) {
+      document.querySelector("#customer-address").value =
+        `${lat}, ${lng}`;
+    }
+  };
+
+  document.querySelector("#find-location").onclick = () => {
+    navigator.geolocation.getCurrentPosition(position => {
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+
+      deliveryMap.setView([lat, lng], 17);
+      deliveryMap.fire("click", {
+        latlng: L.latLng(lat, lng)
+      });
+    }, () => alert("Konum izni verilmedi."));
+  };
+
+  setTimeout(() => deliveryMap.invalidateSize(), 300);
+};
+
+document.head.appendChild(leafletScript);
 const style = document.createElement("style");
 style.textContent = `
 .cart-section {
