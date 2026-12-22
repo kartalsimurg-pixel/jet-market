@@ -1,0 +1,8 @@
+{
+  "appId": "com.gecemmarket.app",
+  "appName": "GECEM MARKET",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
