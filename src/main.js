@@ -26,10 +26,10 @@ function render() {
     (category === "all" || String(p.category_id) === String(category)) &&
     String(p.name || "").toLocaleLowerCase("tr-TR").includes(search.toLocaleLowerCase("tr-TR")));
   app.innerHTML =
-    '<header class="top"><div class="top-inner"><a class="brand" href="#"><span class="brand-mark">J</span><span>JET <b>MARKET</b></span></a><div class="header-actions"><button class="header-cart" id="top-cart" type="button">🛒 Sepetim (<span id="top-cart-count">'+cart.reduce((s,x)=>s+x.qty,0)+'</span>)</button></div></div></header>'+
-    '<main><section class="hero"><div><p class="eyebrow">ALIŞVERİŞİN KOLAY YOLU</p><h1>İhtiyacın olan<br><span>kapında.</span></h1><p class="hero-copy">JET MARKET ile market alışverişini kolayca yap.</p></div><div class="hero-bag">🛒</div></section>'+
+    '<header class="top"><div class="top-inner"><a class="brand" href="#"><span class="brand-mark">G</span><span>GECEM <b>MARKET</b></span></a><div class="header-actions"><button class="header-cart" id="top-cart" type="button">🛒 Sepetim (<span id="top-cart-count">'+cart.reduce((s,x)=>s+x.qty,0)+'</span>)</button></div></div></header>'+
+    '<main><section class="hero"><div><p class="eyebrow">ALIŞVERİŞİN KOLAY YOLU</p><h1>İhtiyacın olan<br><span>kapında.</span></h1><p class="hero-copy">GECEM MARKET ile market alışverişini kolayca yap.</p></div><div class="hero-bag">🛒</div></section>'+
     (!configured ? '<div class="notice">Supabase bağlantısı henüz yapılandırılmadı. Lütfen biraz sonra tekrar deneyin.</div>' : '')+
-    '<section class="section-head"><div><p class="eyebrow">JET MARKET</p><h2>Kategoriler</h2></div></section>'+
+    '<section class="section-head"><div><p class="eyebrow">GECEM MARKET</p><h2>Kategoriler</h2></div></section>'+
     '<nav class="categories" id="categories"><button data-category="all" class="'+(category==="all"?"selected":"")+'">Tümü</button>'+
     categories.map(c => '<button data-category="'+esc(c.id)+'" class="'+(String(category)===String(c.id)?"selected":"")+'">'+esc(c.name)+'</button>').join("")+'</nav>'+
     '<section class="section-head products-head"><div><p class="eyebrow">ALIŞVERİŞE BAŞLA</p><h2>Ürünler</h2></div><input id="search" type="search" placeholder="Ürün ara..." value="'+esc(search)+'"></section>'+
@@ -49,7 +49,7 @@ function render() {
     '<div id="delivery-map"></div><p id="map-status" class="small">Harita yükleniyor...</p>'+
     '<label for="payment-method">Ödeme yöntemi</label><select id="payment-method" name="payment_method"><option value="Kapıda nakit">Kapıda nakit</option><option value="Kapıda kart">Kapıda kart</option></select>'+
     '<button class="submit" type="submit" '+(cart.length?"":"disabled")+'>WhatsApp ile siparişi gönder</button><p class="small">Siparişiniz WhatsApp üzerinden işletmeye iletilir.</p></form>'+
-    '</section></div><div id="toast" class="toast" role="status"></div><footer><a class="footer-whatsapp" href="https://wa.me/'+WHATSAPP+'" target="_blank" rel="noreferrer">WhatsApp ile iletişim</a><p>© '+new Date().getFullYear()+' JET MARKET · İyi alışverişler.</p></footer>';
+    '</section></div><div id="toast" class="toast" role="status"></div><footer><a class="footer-whatsapp" href="https://wa.me/'+WHATSAPP+'" target="_blank" rel="noreferrer">WhatsApp ile iletişim</a><p>© '+new Date().getFullYear()+' GECEM MARKET · İyi alışverişler.</p></footer>';
 
   document.querySelectorAll("[data-category]").forEach(b => b.onclick = () => {category=b.dataset.category;render();});
   document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => add(b.dataset.add));
@@ -112,7 +112,7 @@ function sendOrder(e) {
   const data=new FormData(e.currentTarget);
   const name=String(data.get("customer_name")||"").trim(),phone=String(data.get("phone")||"").trim(),address=String(data.get("address")||"").trim();
   if(!name||!phone||!address)return toast("Lütfen teslimat bilgilerini doldurun.");
-  let msg="JET MARKET SİPARİŞİ\n\n";
+  let msg="GECEM MARKET SİPARİŞİ\n\n";
   cart.forEach(x=>{msg+=x.name+" x "+x.qty+" = "+money(x.price*x.qty)+"\n";});
   msg+="\nTOPLAM: "+money(total())+"\n\nAd Soyad: "+name+"\nTelefon: "+phone+"\nAdres: "+address;
   if(selectedCoords)msg+="\nHarita konumu: https://www.google.com/maps?q="+selectedCoords.lat+","+selectedCoords.lng;
