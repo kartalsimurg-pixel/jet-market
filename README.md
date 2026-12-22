@@ -1,4 +1,4 @@
-# JET MARKET
+# GECEM SANAL MARKET
 
 Mobil uyumlu market vitrini ve sepet/sipariş başlangıç uygulaması.
 
