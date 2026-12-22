@@ -38,7 +38,7 @@ function render() {
       '<div class="product-info"><h3>'+esc(p.name)+'</h3>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+
       '<div class="product-bottom"><b>'+money(p.price)+'</b><button data-add="'+esc(p.id)+'">Ekle +</button></div></div></article>'
     ).join("") : '<div class="empty">'+(configured?"Henüz ürün bulunamadı.":"Ürünleri görmek için Supabase bağlantısı gerekli.")+'</div>')+'</section></main>'+
-    '<button class="cart-fab" id="open-cart">🛒 Sepetim <span>'+cart.reduce((s,x)=>s+x.qty,0)+'</span></button>'+
+
     '<div class="modal-backdrop" id="backdrop" hidden><section class="cart-modal" role="dialog" aria-modal="true" aria-label="Sepetim">'+
     '<div class="modal-title"><h2>Sepetim</h2><button id="close-cart" class="icon-btn" type="button">✕</button></div>'+
     '<div id="cart-lines">'+cartHtml()+'</div><div class="cart-total"><span>Genel toplam</span><b>'+money(total())+'</b></div>'+
