@@ -39,6 +39,18 @@ body {
   color: #ffc928;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-cart {
+  background: #ffc928;
+  color: #14264b;
+  white-space: nowrap;
+}
+
 .whatsapp {
   background: #20c768;
   color: white;
@@ -317,6 +329,32 @@ footer {
 
   .hero-bag {
     font-size: 50px;
+  }
+
+  .top {
+    padding: 12px;
+  }
+
+  .brand {
+    font-size: 19px;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+
+  .header-cart,
+  .whatsapp {
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+
+  .cart-fab {
+    bottom: max(16px, env(safe-area-inset-bottom));
+    right: 14px;
+    z-index: 100;
+    padding: 14px 20px;
+    border-radius: 30px;
   }
 
   .products-head {
