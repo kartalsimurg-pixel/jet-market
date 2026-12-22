@@ -26,7 +26,7 @@ function render() {
     (category === "all" || String(p.category_id) === String(category)) &&
     String(p.name || "").toLocaleLowerCase("tr-TR").includes(search.toLocaleLowerCase("tr-TR")));
   app.innerHTML =
-    '<header class="top"><div class="top-inner"><a class="brand" href="#"><span class="brand-mark">J</span><span>JET <b>MARKET</b></span></a><a class="whatsapp" href="https://wa.me/'+WHATSAPP+'" target="_blank" rel="noreferrer">WhatsApp</a></div></header>'+
+    '<header class="top"><div class="top-inner"><a class="brand" href="#"><span class="brand-mark">J</span><span>JET <b>MARKET</b></span></a><div class="header-actions"><button class="header-cart" id="top-cart" type="button">🛒 Sepetim (<span id="top-cart-count">'+cart.reduce((s,x)=>s+x.qty,0)+'</span>)</button><a class="whatsapp" href="https://wa.me/'+WHATSAPP+'" target="_blank" rel="noreferrer">WhatsApp</a></div></div></header>'+
     '<main><section class="hero"><div><p class="eyebrow">ALIŞVERİŞİN KOLAY YOLU</p><h1>İhtiyacın olan<br><span>kapında.</span></h1><p class="hero-copy">JET MARKET ile market alışverişini kolayca yap.</p></div><div class="hero-bag">🛒</div></section>'+
     (!configured ? '<div class="notice">Supabase bağlantısı henüz yapılandırılmadı. Lütfen biraz sonra tekrar deneyin.</div>' : '')+
     '<section class="section-head"><div><p class="eyebrow">JET MARKET</p><h2>Kategoriler</h2></div></section>'+
@@ -55,6 +55,7 @@ function render() {
   document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => add(b.dataset.add));
   document.querySelector("#search").oninput = e => {search=e.target.value;render();const i=document.querySelector("#search");i.focus();i.setSelectionRange(search.length,search.length);};
   document.querySelector("#open-cart").onclick = openCart;
+  document.querySelector("#top-cart").onclick = openCart;
   document.querySelector("#close-cart").onclick = closeCart;
   document.querySelector("#backdrop").onclick = e => {if(e.target.id==="backdrop")closeCart();};
   document.querySelector("#checkout").onsubmit = sendOrder;
