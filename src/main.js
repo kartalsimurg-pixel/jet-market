@@ -11,6 +11,9 @@ const supabase = configured ? createClient(supabaseUrl, supabaseKey) : null;
 const app = document.querySelector("#app");
 let products = [];
 let cart = [];
+let selectedLocation = null;
+let deliveryMap = null;
+let deliveryMarker = null;
 let activeCategory = "Tümü";
 let cartOpen = false;
 
