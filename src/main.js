@@ -9,7 +9,15 @@ const configured = Boolean(url && key);
 const db = configured ? createClient(url, key) : null;
 const app = document.querySelector("#app");
 const WHATSAPP = "905380457233";
-let categories = [], products = [], cart = [], category = "all", search = "";
+const CART_STORAGE_KEY = "gecem-market-cart-v1";
+function readSavedCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
+    return Array.isArray(saved) ? saved.filter(x => x && x.id != null && Number(x.qty) > 0)
+      .map(x => ({id:x.id,name:String(x.name || ""),price:Number(x.price) || 0,qty:Math.floor(Number(x.qty))})) : [];
+  } catch { return []; }
+}
+let categories = [], products = [], cart = readSavedCart(), category = "all", search = "";
 let map = null, marker = null, selectedCoords = null, deliveryKm = null, deliveryFee = 0;
 
 const money = n => new Intl.NumberFormat("tr-TR", {style:"currency",currency:"TRY"}).format(Number(n || 0));
@@ -51,7 +59,13 @@ function cartHtml() {
   return cart.map(x => '<div class="cart-line"><div><b>'+esc(x.name)+'</b><small>'+money(x.price)+' × '+x.qty+'</small></div><div class="line-actions"><b>'+money(x.price*x.qty)+'</b><button type="button" data-remove="'+esc(x.id)+'">Kaldır</button></div></div>').join("");
 }
 
+function saveCart() {
+  try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); }
+  catch (error) { console.warn("Sepet kaydedilemedi:", error); }
+}
+
 function render() {
+  saveCart();
   const shown = products.filter(p => p.is_active !== false &&
     (category === "all" || String(p.category_id) === String(category)) &&
     String(p.name || "").toLocaleLowerCase("tr-TR").includes(search.toLocaleLowerCase("tr-TR")));
