@@ -1,4 +1,4 @@
-name: Deploy JET MARKET to GitHub Pages
+name: Deploy GECEM SANAL MARKET to GitHub Pages
 
 on:
   push:
