@@ -28,7 +28,7 @@ jobs:
         run: npm install
       - name: Build site
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_URL: https://vphynlvdlagoamhkhbjy.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_74RCKHpXu7d5SJI5De5DaQ_zNMlG0Z3
         run: npm run build
       - name: Upload Pages artifact
