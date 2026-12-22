@@ -28,7 +28,7 @@ function render() {
   app.innerHTML = `
     <header class="top">
       <div class="top-inner">
-        <a class="brand" href="#"><span class="brand-mark">J</span><span>GECEM <b>SANAL MARKET</b></span></a>
+        <a class="brand" href="#"><span class="brand-mark">G</span><span>GECEM <b>SANAL MARKET</b></span></a>
         <a class="whatsapp" href="https://wa.me/905380457233" target="_blank" rel="noreferrer">WhatsApp</a>
       </div>
     </header>
