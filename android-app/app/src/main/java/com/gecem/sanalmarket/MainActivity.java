@@ -1,9 +1,13 @@
 package com.gecem.sanalmarket;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.CookieManager;
+import android.webkit.GeolocationPermissions;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -18,8 +22,11 @@ import android.graphics.Color;
 
 public class MainActivity extends Activity {
     private static final String HOME = "https://jet-market-site.vercel.app/";
+    private static final int PERMISSION_REQUEST = 7101;
     private WebView webView;
     private LinearLayout errorView;
+    private GeolocationPermissions.Callback pendingGeoCallback;
+    private String pendingGeoOrigin;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -28,6 +35,29 @@ public class MainActivity extends Activity {
         showWebView();
         if (state == null) webView.loadUrl(HOME);
         else webView.restoreState(state);
+        requestAppPermissions();
+    }
+
+    private void requestAppPermissions() {
+        java.util.ArrayList<String> permissions = new java.util.ArrayList<>();
+        if (Build.VERSION.SDK_INT >= 23) {
+            if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
+                permissions.add(Manifest.permission.ACCESS_FINE_LOCATION);
+            if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED)
+                permissions.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        }
+        if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            permissions.add(Manifest.permission.POST_NOTIFICATIONS);
+
+        if (!permissions.isEmpty())
+            requestPermissions(permissions.toArray(new String[0]), PERMISSION_REQUEST);
+    }
+
+    private boolean hasLocationPermission() {
+        return Build.VERSION.SDK_INT < 23 ||
+                checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
     }
 
     private void showWebView() {
@@ -36,6 +66,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
+        s.setGeolocationEnabled(true);
         s.setLoadsImagesAutomatically(true);
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         s.setSupportMultipleWindows(false);
@@ -43,7 +74,24 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                Uri uri = Uri.parse(origin);
+                boolean trusted = "https".equals(uri.getScheme()) &&
+                        "jet-market-site.vercel.app".equals(uri.getHost());
+                if (!trusted) {
+                    callback.invoke(origin, false, false);
+                    return;
+                }
+                if (hasLocationPermission()) {
+                    callback.invoke(origin, true, false);
+                } else {
+                    pendingGeoOrigin = origin;
+                    pendingGeoCallback = callback;
+                    requestAppPermissions();
+                }
+            }
+        });
         webView.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return handleUrl(request.getUrl().toString());
@@ -56,6 +104,16 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(webView);
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == PERMISSION_REQUEST && pendingGeoCallback != null) {
+            boolean granted = hasLocationPermission();
+            pendingGeoCallback.invoke(pendingGeoOrigin, granted, false);
+            pendingGeoCallback = null;
+            pendingGeoOrigin = null;
+        }
     }
 
     private boolean handleUrl(String url) {
