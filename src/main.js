@@ -54,7 +54,6 @@ function render() {
   document.querySelectorAll("[data-category]").forEach(b => b.onclick = () => {category=b.dataset.category;render();});
   document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => add(b.dataset.add));
   document.querySelector("#search").oninput = e => {search=e.target.value;render();const i=document.querySelector("#search");i.focus();i.setSelectionRange(search.length,search.length);};
-  document.querySelector("#open-cart").onclick = openCart;
   document.querySelector("#top-cart").onclick = openCart;
   document.querySelector("#close-cart").onclick = closeCart;
   document.querySelector("#backdrop").onclick = e => {if(e.target.id==="backdrop")closeCart();};
