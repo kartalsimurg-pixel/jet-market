@@ -5,9 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#14264b" />
     <title>Gecem Sanal Market | Online Market</title>
+    <style>
+      #startup-error{display:none;margin:20px;padding:18px;border:1px solid #d33;border-radius:12px;background:#fff1f1;color:#681515;font:14px/1.5 system-ui;white-space:pre-wrap;overflow-wrap:anywhere}
+      #startup-error h2{margin:0 0 8px;font-size:18px}
+    </style>
+    <script>
+      (function(){
+        function show(message){
+          var box=document.getElementById("startup-error");
+          if(!box){box=document.createElement("section");box.id="startup-error";document.body.appendChild(box);}
+          box.style.display="block";
+          box.innerHTML="<h2>GECEM SANAL MARKET açılış hatası</h2>";
+          var detail=document.createElement("div");detail.textContent=String(message||"Bilinmeyen hata");box.appendChild(detail);
+        }
+        window.addEventListener("error",function(e){show((e.message||"Kaynak yüklenemedi")+(e.filename?"\n"+e.filename:"")+(e.lineno?":"+e.lineno:""));});
+        window.addEventListener("unhandledrejection",function(e){var r=e.reason;show(r&&r.stack?r.stack:(r&&r.message?r.message:r));});
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>
-<script type="module" src="./src/main.js"></script>
+    <script type="module" src="./src/main.js"></script>
   </body>
 </html>
