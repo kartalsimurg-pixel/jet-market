@@ -95,7 +95,7 @@ function add(id) {
   const p=products.find(x=>String(x.id)===String(id)); if(!p)return;
   const found=cart.find(x=>String(x.id)===String(id));
   if(found)found.qty++;else cart.push({id:p.id,name:p.name,price:Number(p.price),qty:1});
-  render();openCart();toast("Ürün sepete eklendi.");
+  render();toast("Ürün sepete eklendi.");
 }
 function openCart(){document.querySelector("#backdrop").hidden=false;if(!map) {if(window.L)setupMap();} else setTimeout(()=>map.invalidateSize(),150);}
 function closeCart(){document.querySelector("#backdrop").hidden=true;}
