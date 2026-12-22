@@ -394,3 +394,29 @@ footer {
     width: 100%;
   }
 }
+
+
+.product-quantity {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 7px;
+  border: 1px solid #e5e9f0;
+  border-radius: 10px;
+  background: #f5f7fb;
+}
+.product-quantity button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 8px;
+  background: #14264b;
+  color: white;
+  font-size: 22px;
+  line-height: 1;
+}
+.product-quantity span {
+  min-width: 18px;
+  text-align: center;
+  font-weight: bold;
+}
