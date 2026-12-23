@@ -78,7 +78,7 @@ function renderStats(data){
 function renderOrders(data){
   const el=root.querySelector("#orders-list");if(!el)return;
   const filter=root.querySelector("#order-filter")?.value||"Aktif";
-  const shown=filter==="Geçmiş"?data.filter(o=>o.status==="Teslim Edildi"):filter==="Tümü"?data:data.filter(o=>!["Teslim Edildi"].includes(o.status)&&(filter==="Aktif"||o.status===filter));
+  const shown=filter==="Geçmiş"?data.filter(o=>o.status==="Teslim Edildi"):data.filter(o=>o.status!=="Teslim Edildi"&&(filter==="Aktif"||filter==="Tümü"||o.status===filter));
   if(!shown.length){el.innerHTML='<div class="empty-state"><div>🛍️</div><b>Bu bölümde sipariş yok</b><span>Yeni siparişler otomatik olarak burada görünecek.</span></div>';return;}
   el.innerHTML=shown.map(o=>{
     const items=(o.order_items||[]).map(i=>{const p=Array.isArray(i.products)?i.products[0]:i.products;return '<li><span>'+esc(p?.name||"Ürün")+' × '+esc(i.quantity)+'</span><b>'+money(Number(i.unit_price)*Number(i.quantity))+'</b></li>';}).join("");
