@@ -101,6 +101,15 @@ function render() {
     '<button class="submit" type="submit" '+(cart.length?"":"disabled")+'>WhatsApp ile siparişi gönder</button><p class="small">Siparişiniz WhatsApp üzerinden işletmeye iletilir.</p></form>'+
     '</section></div><div id="toast" class="toast" role="status"></div><footer><a class="footer-whatsapp" href="https://wa.me/'+WHATSAPP+'" target="_blank" rel="noreferrer">WhatsApp ile iletişim</a><p>© '+new Date().getFullYear()+' GECEM SANAL MARKET · İyi alışverişler.</p></footer>';
 
+  document.querySelectorAll(".product-image img").forEach(img => {
+    img.addEventListener("error", () => {
+      const fallback = document.createElement("span");
+      fallback.textContent = "🛍️";
+      fallback.setAttribute("aria-label", "Ürün görseli yüklenemedi");
+      img.replaceWith(fallback);
+    }, { once: true });
+  });
+
   document.querySelectorAll("[data-category]").forEach(b => b.onclick = () => {category=b.dataset.category;render();});
   document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => add(b.dataset.add));
   document.querySelectorAll("[data-inc]").forEach(b => b.onclick = () => add(b.dataset.inc));
