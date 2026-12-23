@@ -262,6 +262,7 @@ async function sendOrder(e) {
   const form=e.currentTarget, data=new FormData(form);
   const name=String(data.get("customer_name")||"").trim(), phone=String(data.get("phone")||"").trim(), address=String(data.get("address")||"").trim();
   if(!name||!phone||!address)return toast("Lütfen teslimat bilgilerini doldurun.");
+  if(phone.replace(/\\D/g,"").length<10)return toast("Sipariş takibi için telefon numaranızı başında 0 ile birlikte en az 10 rakam girin.");
   const button=form.querySelector('button[type="submit"]'); button.disabled=true; button.textContent="Sipariş kaydediliyor...";
   try {
     const {data:orderId,error}=await db.rpc("place_market_order",{
