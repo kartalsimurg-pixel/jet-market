@@ -45,7 +45,7 @@ jobs:
           config = json.loads(p.read_text())
           config["appId"] = "com.gecemsanalmarket.admin"
           config["appName"] = "Gecem Sanal Market Yönetim"
-          p.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\\n")
+          p.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n")
           PY
 
       - name: Create Android project
@@ -62,7 +62,7 @@ jobs:
               '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />'
           ]:
               if permission not in s:
-                  s = s.replace("<application", permission + "\\n    <application", 1)
+                  s = s.replace("<application", permission + "\n    <application", 1)
           p.write_text(s)
           PY
 
