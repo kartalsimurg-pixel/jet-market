@@ -292,3 +292,76 @@
  .courier-profile-avatar{width:43px;height:43px}
  .courier-profile h2{font-size:18px}
 }
+
+
+/* 2026 premium admin dashboard refinement */
+:root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#17243b;background:#f2f5fa}
+body{background:#f2f5fa!important}
+.admin-shell{max-width:1800px;padding:24px clamp(12px,2.2vw,34px) 18px}
+.admin-header{padding:17px 20px;margin:0 0 18px;background:linear-gradient(115deg,#111f3d 0%,#1c345e 65%,#294675 100%);border:1px solid #263d65;border-radius:20px;box-shadow:0 12px 32px #14264b1c;color:#fff}
+.admin-brand{gap:15px}.admin-brand h1{font-size:clamp(17px,2vw,23px);letter-spacing:-.45px;color:#fff}
+.admin-brand span{color:#c2cde0;font-size:11px}
+.brand-mark{width:48px;height:48px;border:1px solid #ffffff30;border-radius:15px;background:linear-gradient(145deg,#ffc928,#f2ad13);color:#17243b;box-shadow:0 7px 18px #0003}
+.live-indicator{color:#a9f0cb;background:#ffffff12;padding:9px 12px;border-radius:30px;font-size:10px}
+.header-actions button{min-height:38px;padding:9px 13px;border-radius:10px;font-size:11px;transition:transform .16s,box-shadow .16s}
+.header-actions button:hover{transform:translateY(-1px);box-shadow:0 5px 14px #0002}
+.soft-button{background:#ffffff12!important;border:1px solid #ffffff30!important;color:#fff!important}
+.logout-button{background:#ffc928!important;color:#17243b!important}
+.stats-grid{gap:14px;margin-bottom:18px}
+.stat-card{position:relative;overflow:hidden;padding:18px 19px;border:1px solid #e4eaf2;border-radius:17px;box-shadow:0 7px 22px #14264b08}
+.stat-card:after{content:"";position:absolute;right:-19px;top:-24px;width:78px;height:78px;border-radius:50%;background:#ffc92818}
+.stat-card span{font-size:11px;letter-spacing:.15px;color:#748198}
+.stat-card strong{font-size:25px;letter-spacing:-.6px;color:#172b4d}
+.map-stage{border:1px solid #e1e7f0;border-radius:20px;box-shadow:0 10px 30px #14264b0c;overflow:hidden}
+#delivery-map{background:#e8edf3}
+.map-overlay-title{border:1px solid #e7ebf1;border-radius:12px;box-shadow:0 5px 20px #14264b12}
+.orders-panel,.couriers-panel{border:1px solid #e3e9f1;border-radius:17px;box-shadow:0 12px 34px #14264b18}
+.panel-heading{padding:17px 18px}
+.panel-heading h2{font-size:16px;letter-spacing:-.25px}
+.eyebrow{letter-spacing:1.35px;color:#9ba8ba}
+.order-card{border:1px solid #e6ebf2;border-radius:14px;padding:14px;box-shadow:0 3px 12px #14264b06;transition:border-color .18s,box-shadow .18s}
+.order-card:hover{border-color:#cbd6e5;box-shadow:0 8px 22px #14264b0d}
+.order-card h3{color:#1c2e4b}
+.order-bottom select,.filter-select,.assign-select{min-height:36px;border-color:#dbe3ed;background:#f8faff;border-radius:9px}
+.assign-button{background:linear-gradient(135deg,#182c50,#294675);color:#ffd34d;border-radius:9px}
+.courier-note{display:flex;align-items:center;gap:8px;padding:12px 18px;margin:12px 0 0;background:#f7f9fc;border-top:1px solid #e9eef4;color:#68768d}
+.save-dot{width:8px;height:8px;display:inline-block;flex:0 0 8px;border-radius:50%;background:#1ca56c;box-shadow:0 0 0 3px #1ca56c18}
+.courier-note.is-saved{color:#168052;font-weight:700}
+.courier-note.save-error{color:#b42318;background:#fff4f2}
+.courier-form{padding:16px 18px 10px;gap:10px}
+.courier-form input{min-height:44px;border:1px solid #dce4ee;border-radius:11px;background:#f9fbfe;padding:0 14px;font-size:12px}
+.courier-form button{min-height:44px;padding:0 19px;border-radius:11px;background:linear-gradient(135deg,#ffd64e,#ffc21c);box-shadow:0 5px 14px #e3ad1830;font-size:11px}
+.courier-form button:disabled{opacity:.6}
+.map-stage .right-drawer.menu-open{border-radius:20px;background:#f5f7fb;box-shadow:0 22px 65px #14264b35}
+.map-stage .right-drawer.menu-open>.panel-heading{background:linear-gradient(110deg,#111f3d,#294675);padding:20px 24px}
+.map-stage .right-drawer.menu-open>.panel-heading h2{font-size:20px}
+.map-stage .right-drawer.menu-open .courier-form{padding:18px 24px 14px}
+.map-stage .right-drawer.menu-open .courier-form input{min-height:48px;border:1px solid #dce4ee;background:#f8faff}
+.map-stage .right-drawer.menu-open .courier-form button{min-height:48px;background:linear-gradient(135deg,#ffd64e,#ffc21c);box-shadow:0 6px 16px #e3ad1830}
+.courier-overview{padding:22px 2px 18px}
+.courier-overview h3{font-size:23px;letter-spacing:-.7px}
+.courier-overview p{font-size:12px}
+.courier-overview-cards>div{min-width:94px;padding:13px 14px;border-radius:14px;box-shadow:0 5px 16px #14264b08}
+.courier-overview-cards b{font-size:22px;letter-spacing:-.5px}
+.courier-overview-cards span{font-size:10px}
+.map-stage .right-drawer.menu-open .courier-row{padding:15px 16px;border-radius:15px;box-shadow:0 5px 18px #14264b09}
+.map-stage .right-drawer.menu-open .courier-avatar{width:48px;height:48px;flex-basis:48px;border-radius:15px;background:linear-gradient(145deg,#fff4c8,#ffe69a);box-shadow:inset 0 0 0 1px #f0d77e}
+.map-stage .right-drawer.menu-open .courier-name-link{font-size:14px}
+.map-stage .right-drawer.menu-open .courier-toggle{border-radius:10px;padding:10px 13px}
+.courier-detail-panel{border:1px solid #e0e7f0;box-shadow:0 24px 70px #14264b38}
+.courier-detail-stats>div{border-radius:14px;background:linear-gradient(145deg,#fbfcfe,#f2f5fa)}
+.admin-footer{padding:17px 5px;color:#8995a7}
+button,select,input{font-family:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffc92870;outline-offset:2px}
+@media(max-width:760px){
+ .admin-shell{padding:9px}
+ .admin-header{padding:13px;border-radius:15px;gap:12px}
+ .admin-brand{gap:10px}.brand-mark{width:41px;height:41px;border-radius:13px}
+ .header-actions{gap:6px}.header-actions button{padding:8px 10px;font-size:10px}
+ .stats-grid{gap:7px}.stat-card{padding:12px;border-radius:13px}.stat-card span{font-size:9px}.stat-card strong{font-size:19px}
+ .map-stage{border-radius:15px}
+ .courier-overview-cards>div{padding:10px}
+ .map-stage .right-drawer.menu-open .courier-row{padding:11px}
+ .courier-note{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
