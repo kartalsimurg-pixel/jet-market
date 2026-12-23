@@ -1,11 +1,15 @@
 import "./style.css";
+import "./admin.css";
 const { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key } = import.meta.env;
 const endpoint = url ? url.replace(/\/$/, "") + "/functions/v1/admin-portal" : "";
 const root = document.querySelector("#admin-app");
 const money = n => new Intl.NumberFormat("tr-TR", { style:"currency", currency:"TRY" }).format(Number(n || 0));
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 let token = sessionStorage.getItem("gecem_admin_session") || "";
-let poller = null;
+let poller = null, knownOrders = new Set(), ordersCache = [], map = null, markers = [];
+const statuses = ["Yeni Sipariş","Onaylandı","Hazırlanıyor","Yola Çıktı","Teslim Edildi","İptal"];
+const readCouriers = () => { try { return JSON.parse(localStorage.getItem("gecem_admin_couriers") || "[]"); } catch { return []; } };
+const saveCouriers = list => localStorage.setItem("gecem_admin_couriers", JSON.stringify(list));
 async function api(action, data = {}, auth = true) {
   const headers = { "Content-Type":"application/json", apikey:key || "" };
   if (auth && token) headers.Authorization = "Bearer " + token;
@@ -16,10 +20,10 @@ async function api(action, data = {}, auth = true) {
 }
 function stopPolling(){ if(poller){clearInterval(poller);poller=null;} }
 function shell(title, body, message="") {
-  root.innerHTML = '<main style="max-width:560px;margin:36px auto;padding:16px"><section style="background:white;padding:24px;border-radius:16px;box-shadow:0 8px 28px #14264b12"><h1>Gecem Sanal Market</h1><h2>'+title+'</h2>'+(message?'<p style="color:#b42318">'+esc(message)+'</p>':'')+body+'<p><a href="/">Mağazaya dön</a></p></section></main>';
+  root.innerHTML = '<main class="auth-wrap"><section class="auth-card"><div class="brand-mark">G</div><h1>Gecem Sanal Market</h1><h2>'+title+'</h2>'+(message?'<p class="error-msg">'+esc(message)+'</p>':'')+body+'<a class="back-link" href="./">Mağazaya dön</a></section></main>';
 }
 function setupScreen(message="") {
-  shell("Yönetici İlk Kurulum", '<p>Yönetici girişi Supabase kullanıcılarından bağımsız kurulacak. Kullanıcı adı <b>admin</b> olacak. Aşağıdaki tek kullanımlık kurulum kodunu ve kendin belirleyeceğin yeni şifreyi gir.</p><form id="setup-form" style="display:grid;gap:12px"><input name="setupCode" type="password" placeholder="Tek kullanımlık kurulum kodu" required autocomplete="off" style="padding:13px;border:1px solid #ccd2dc;border-radius:9px"><input name="password" type="password" minlength="12" placeholder="Yeni yönetici şifresi (en az 12 karakter)" required autocomplete="new-password" style="padding:13px;border:1px solid #ccd2dc;border-radius:9px"><input name="confirm" type="password" minlength="12" placeholder="Yeni şifreyi tekrar yaz" required autocomplete="new-password" style="padding:13px;border:1px solid #ccd2dc;border-radius:9px"><button style="padding:13px;background:#14264b;color:white;border:0;border-radius:9px">Yönetici hesabını oluştur</button></form>',message);
+  shell("Yönetici İlk Kurulum", '<p>Yönetici girişi Supabase kullanıcılarından bağımsız kurulacak. Kullanıcı adı <b>admin</b> olacak. Tek kullanımlık kurulum kodunu ve kendin belirleyeceğin yeni şifreyi gir.</p><form id="setup-form" class="auth-form"><input name="setupCode" type="password" placeholder="Tek kullanımlık kurulum kodu" required autocomplete="off"><input name="password" type="password" minlength="12" placeholder="Yeni şifre (en az 12 karakter)" required autocomplete="new-password"><input name="confirm" type="password" minlength="12" placeholder="Yeni şifreyi tekrar yaz" required autocomplete="new-password"><button>Yönetici hesabını oluştur</button></form>',message);
   root.querySelector("#setup-form").onsubmit=async e=>{
     e.preventDefault(); const f=new FormData(e.currentTarget), password=String(f.get("password")), confirm=String(f.get("confirm")), b=e.currentTarget.querySelector("button");
     if(password!==confirm){setupScreen("Şifreler aynı değil.");return;}
@@ -30,45 +34,90 @@ function setupScreen(message="") {
 }
 function login(message="") {
   stopPolling();
-  shell("Yönetici Girişi", '<p>Supabase hesabından bağımsız yönetici girişi.</p><form id="login-form" style="display:grid;gap:12px"><input name="username" value="admin" placeholder="Kullanıcı adı" required autocomplete="username" style="padding:13px;border:1px solid #ccd2dc;border-radius:9px"><input name="password" type="password" placeholder="Yönetici şifresi" required autocomplete="current-password" style="padding:13px;border:1px solid #ccd2dc;border-radius:9px"><button style="padding:13px;background:#14264b;color:white;border:0;border-radius:9px">Giriş yap</button></form>',message);
+  shell("Yönetici Girişi", '<p>Supabase hesabından bağımsız yönetici girişi.</p><form id="login-form" class="auth-form"><input name="username" value="admin" placeholder="Kullanıcı adı" required autocomplete="username"><input name="password" type="password" placeholder="Yönetici şifresi" required autocomplete="current-password"><button>Giriş yap</button></form>',message);
   root.querySelector("#login-form").onsubmit=async e=>{
     e.preventDefault();const f=new FormData(e.currentTarget),b=e.currentTarget.querySelector("button");b.disabled=true;b.textContent="Kontrol ediliyor...";
     try{const r=await api("login",{username:String(f.get("username")),password:String(f.get("password"))},false);token=r.token;sessionStorage.setItem("gecem_admin_session",token);dashboard();}
     catch(err){login(err.message);}
   };
 }
+function initMap(){
+  const el=document.querySelector("#delivery-map"); if(!el || map || !window.L) return;
+  map=L.map(el,{zoomControl:true}).setView([37.887,41.132],13);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+  L.circle([37.887,41.132],{radius:1800,color:"#f4b400",fillColor:"#ffc928",fillOpacity:.12,weight:2}).addTo(map).bindPopup("Gecem Sanal Market · Batman Merkez");
+  setTimeout(()=>map.invalidateSize(),250);
+}
+function refreshMap(){
+  if(!map)return;
+  markers.forEach(m=>map.removeLayer(m));markers=[];
+  ordersCache.forEach(o=>{
+    const lat=Number(o.latitude ?? o.lat ?? o.delivery_latitude), lng=Number(o.longitude ?? o.lng ?? o.delivery_longitude);
+    if(Number.isFinite(lat)&&Number.isFinite(lng)&&lat>0&&lng>0){
+      const marker=L.marker([lat,lng]).addTo(map).bindPopup('<b>Sipariş #'+esc(String(o.id).slice(0,8))+'</b><br>'+esc(o.customer_name||"Müşteri")+'<br>'+esc(o.address||""));
+      markers.push(marker);
+    }
+  });
+  const count=markers.length, info=document.querySelector("#map-hint");
+  if(info)info.textContent=count ? count+" sipariş konumu haritada gösteriliyor." : "Sipariş adresleri sağdaki listede. Harita işaretleri, siparişe koordinat kaydedildiğinde görünür.";
+}
+function renderStats(data){
+  const today=new Date().toLocaleDateString("tr-TR");
+  const todays=data.filter(o=>o.created_at&&new Date(o.created_at).toLocaleDateString("tr-TR")===today);
+  const pending=data.filter(o=>!["Teslim Edildi","İptal"].includes(o.status));
+  const delivered=data.filter(o=>o.status==="Teslim Edildi");
+  const revenue=delivered.reduce((s,o)=>s+Number(o.total_amount||0),0);
+  const stats=root.querySelector("#stats");
+  if(stats)stats.innerHTML=[
+    ["Bugünkü sipariş",todays.length,"calendar-days"],
+    ["Bekleyen",pending.length,"clock-3"],
+    ["Teslim edilen",delivered.length,"package-check"],
+    ["Teslimat cirosu",money(revenue),"wallet"]
+  ].map(x=>'<div class="stat-card"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join("");
+}
+function renderOrders(data){
+  const el=root.querySelector("#orders-list");if(!el)return;
+  const filter=root.querySelector("#order-filter")?.value||"Tümü";
+  const shown=filter==="Tümü"?data:data.filter(o=>o.status===filter);
+  if(!shown.length){el.innerHTML='<div class="empty-state"><div>🛍️</div><b>Bu bölümde sipariş yok</b><span>Yeni siparişler otomatik olarak burada görünecek.</span></div>';return;}
+  el.innerHTML=shown.map(o=>{
+    const items=(o.order_items||[]).map(i=>{const p=Array.isArray(i.products)?i.products[0]:i.products;return '<li><span>'+esc(p?.name||"Ürün")+' × '+esc(i.quantity)+'</span><b>'+money(Number(i.unit_price)*Number(i.quantity))+'</b></li>';}).join("");
+    const statusClass=o.status==="Teslim Edildi"?"done":o.status==="İptal"?"cancel":o.status==="Yola Çıktı"?"route":"pending";
+    return '<article class="order-card"><div class="order-top"><div><span class="order-number">#'+esc(String(o.id).slice(0,8))+'</span><span class="status-pill '+statusClass+'">'+esc(o.status||"Yeni Sipariş")+'</span></div><time>'+new Date(o.created_at).toLocaleString("tr-TR")+'</time></div><h3>'+esc(o.customer_name||"Müşteri")+'</h3><div class="customer-line"><a href="tel:'+esc(o.phone)+'">☎ '+esc(o.phone||"Telefon yok")+'</a></div><div class="address-line">⌖ '+esc(o.address||"Adres belirtilmedi")+'</div><ul class="order-items">'+items+'</ul><div class="order-total"><span>Ödeme: '+esc(o.payment_method||"Belirtilmedi")+'</span><b>'+money(o.total_amount)+'</b></div><div class="order-bottom"><label>Durum<select data-id="'+esc(o.id)+'">'+statuses.map(s=>'<option '+(o.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select></label><span>Teslimat '+money(o.delivery_fee)+'</span></div></article>';
+  }).join("");
+  el.querySelectorAll("[data-id]").forEach(s=>s.onchange=async()=>{s.disabled=true;try{await api("update_status",{id:s.dataset.id,status:s.value});await loadOrders();}catch(err){alert("Durum güncellenemedi: "+err.message);await loadOrders();}finally{s.disabled=false;}});
+}
+function renderCouriers(){
+  const el=root.querySelector("#courier-list");if(!el)return;
+  const list=readCouriers();
+  el.innerHTML=list.length?list.map((c,i)=>'<div class="courier-row"><div class="courier-avatar">'+esc((c.name||"K").trim().slice(0,1).toLocaleUpperCase("tr-TR"))+'</div><div class="courier-info"><b>'+esc(c.name)+'</b><span>Kurye kaydı · '+(c.active?"Görevde":"Müsait")+'</span></div><button class="courier-toggle" data-toggle="'+i+'">'+(c.active?"Müsait yap":"Göreve al")+'</button><button class="courier-remove" data-remove="'+i+'" aria-label="Kurye sil">×</button></div>').join(""):'<div class="courier-empty">Henüz kurye eklenmedi.<br><small>Kurye adını ekleyerek listeyi oluşturabilirsin.</small></div>';
+  el.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>{const a=readCouriers();a[Number(b.dataset.toggle)].active=!a[Number(b.dataset.toggle)].active;saveCouriers(a);renderCouriers();});
+  el.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{const a=readCouriers();a.splice(Number(b.dataset.remove),1);saveCouriers(a);renderCouriers();});
+}
 async function loadOrders(showNotice=false) {
-  const el=root.querySelector("#orders");if(!el)return;
+  const el=root.querySelector("#orders-list");if(!el)return;
   try{
-    const r=await api("orders");
-    const ids=new Set((r.orders||[]).map(o=>String(o.id)));
+    const r=await api("orders"), data=r.orders||[], ids=new Set(data.map(o=>String(o.id)));
     if(showNotice && window.Notification && Notification.permission==="granted" && [...ids].some(id=>!knownOrders.has(id))) new Notification("Gecem Sanal Market",{body:"Yeni sipariş geldi."});
-    knownOrders=ids;
-    const data=r.orders||[];
-    if(!data.length){el.innerHTML="<p>Henüz sipariş yok.</p>";return;}
-    el.innerHTML=data.map(o=>{
-      const items=(o.order_items||[]).map(i=>{const p=Array.isArray(i.products)?i.products[0]:i.products;return "<li>"+esc(p?.name||"Ürün")+" × "+esc(i.quantity)+" — "+money(Number(i.unit_price)*Number(i.quantity))+"</li>";}).join("");
-      return '<article style="background:white;border:1px solid #e3e8f0;border-radius:14px;padding:18px;margin:14px 0"><b>Sipariş #'+esc(String(o.id).slice(0,8))+'</b><small style="float:right">'+new Date(o.created_at).toLocaleString("tr-TR")+'</small><p><b>'+esc(o.customer_name)+'</b> · <a href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a></p><p>'+esc(o.address)+'</p><ul>'+items+'</ul><p>Ödeme: '+esc(o.payment_method||"Belirtilmedi")+'</p><b>Toplam: '+money(o.total_amount)+' · Teslimat: '+money(o.delivery_fee)+'</b><p>Durum: <select data-id="'+esc(o.id)+'">'+["Yeni Sipariş","Onaylandı","Hazırlanıyor","Yola Çıktı","Teslim Edildi","İptal"].map(s=>'<option '+(o.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select></p></article>';
-    }).join("");
-    el.querySelectorAll("[data-id]").forEach(s=>s.onchange=async()=>{s.disabled=true;try{await api("update_status",{id:s.dataset.id,status:s.value});}catch(err){alert("Durum güncellenemedi: "+err.message);await loadOrders();}finally{s.disabled=false;}});
+    knownOrders=ids;ordersCache=data;renderStats(data);renderOrders(data);refreshMap();
+    const note=root.querySelector("#last-updated");if(note)note.textContent="Son güncelleme: "+new Date().toLocaleTimeString("tr-TR");
   }catch(err){if(err.message.includes("Oturum süresi")){token="";sessionStorage.removeItem("gecem_admin_session");login(err.message);}else el.textContent="Siparişler alınamadı: "+err.message;}
 }
-let knownOrders=new Set();
 async function dashboard(){
-  stopPolling();
-  root.innerHTML='<main style="max-width:900px;margin:24px auto;padding:16px"><header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>Yönetici Paneli</h1><p>Bağımsız yönetici oturumu açık.</p></div><button id="logout">Çıkış</button></header><p style="display:flex;gap:10px;flex-wrap:wrap"><button id="notify">Bildirimleri aç</button><button id="refresh">Yenile</button></p><p id="notice">Siparişler otomatik yenilenir.</p><section id="orders">Siparişler yükleniyor...</section></main>';
+  stopPolling();map=null;markers=[];
+  root.innerHTML='<main class="admin-shell"><header class="admin-header"><div class="admin-brand"><div class="brand-mark">G</div><div><h1>Gecem Sanal Market</h1><span>Operasyon ve teslimat merkezi</span></div></div><div class="header-actions"><span class="live-indicator">● Canlı takip açık</span><button id="notify" class="soft-button">Bildirimleri aç</button><button id="refresh" class="soft-button">↻ Yenile</button><button id="logout" class="logout-button">Çıkış</button></div></header><section id="stats" class="stats-grid"></section><div class="workspace"><section class="map-panel"><div class="panel-heading"><div><span class="eyebrow">SAHA GÖRÜNÜMÜ</span><h2>Teslimat haritası</h2></div><span class="map-region">Batman · Merkez</span></div><div id="delivery-map"></div><div id="map-hint" class="map-hint">Harita yükleniyor...</div><div class="map-legend"><span><i class="legend-dot market"></i> Market bölgesi</span><span><i class="legend-dot order"></i> Konumu kayıtlı sipariş</span></div></section><aside class="side-column"><section class="orders-panel"><div class="panel-heading"><div><span class="eyebrow">SİPARİŞ YÖNETİMİ</span><h2>Gelen siparişler</h2></div><select id="order-filter" class="filter-select"><option>Tümü</option>'+statuses.map(s=>'<option>'+s+'</option>').join("")+'</select></div><div id="orders-list" class="orders-list">Siparişler yükleniyor...</div></section><section class="couriers-panel"><div class="panel-heading"><div><span class="eyebrow">SAHA EKİBİ</span><h2>👤 Kuryeler</h2></div><span class="courier-count" id="courier-count">Kurye listesi</span></div><form id="courier-form" class="courier-form"><input name="courierName" placeholder="Kurye adı soyadı" required maxlength="60"><button>+ Kurye ekle</button></form><div id="courier-list"></div><p class="courier-note">Kurye listesi bu cihazın yönetici tarayıcısında saklanır. Siparişe kurye atama ve diğer cihazlarla ortak takip için ayrıca veritabanı bağlantısı gerekir.</p></section></aside></div><footer class="admin-footer"><span id="last-updated">Bağlanıyor...</span><span>Gecem Sanal Market · Yönetim Paneli</span></footer></main>';
   root.querySelector("#logout").onclick=async()=>{stopPolling();try{await api("logout");}catch{}token="";sessionStorage.removeItem("gecem_admin_session");login();};
   root.querySelector("#refresh").onclick=()=>loadOrders();
-  root.querySelector("#notify").onclick=async()=>{if(!("Notification" in window)){root.querySelector("#notice").textContent="Bu cihaz bildirimleri desteklemiyor.";return;}const p=await Notification.requestPermission();root.querySelector("#notice").textContent=p==="granted"?"Bildirim izni açıldı.":"Bildirim izni verilmedi.";};
-  await loadOrders();poller=setInterval(()=>loadOrders(true),20000);
+  root.querySelector("#notify").onclick=async()=>{if(!("Notification" in window)){alert("Bu cihaz bildirimleri desteklemiyor.");return;}const p=await Notification.requestPermission();root.querySelector("#notify").textContent=p==="granted"?"Bildirimler açık":"Bildirim izni verilmedi";};
+  root.querySelector("#order-filter").onchange=()=>renderOrders(ordersCache);
+  root.querySelector("#courier-form").onsubmit=e=>{e.preventDefault();const input=e.currentTarget.elements.courierName,name=input.value.trim();if(!name)return;const list=readCouriers();list.push({name,active:false});saveCouriers(list);input.value="";renderCouriers();};
+  const css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);
+  const script=document.createElement("script");script.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";script.onload=()=>{initMap();refreshMap();};script.onerror=()=>{const m=document.querySelector("#map-hint");if(m)m.textContent="Harita servisine bağlanılamadı. Sipariş adresleri sağdaki listede görünür.";};document.head.appendChild(script);
+  renderCouriers();await loadOrders();poller=setInterval(()=>loadOrders(true),20000);
 }
 async function start(){
   if(!endpoint||!key){root.textContent="Supabase bağlantısı yapılandırılmamış.";return;}
-  try{
-    const status=await api("status",{},false);
-    if(!status.setupCompleted){setupScreen();return;}
-    if(token){try{await api("orders");dashboard();return;}catch{token="";sessionStorage.removeItem("gecem_admin_session");}}
-    login();
-  }catch(err){login("Yönetici servisine bağlanılamadı: "+err.message);}
+  try{const status=await api("status",{},false);if(!status.setupCompleted){setupScreen();return;}if(token){try{await api("orders");dashboard();return;}catch{token="";sessionStorage.removeItem("gecem_admin_session");}}login();}
+  catch(err){login("Yönetici servisine bağlanılamadı: "+err.message);}
 }
 start();
