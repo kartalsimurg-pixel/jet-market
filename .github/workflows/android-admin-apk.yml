@@ -48,6 +48,32 @@ jobs:
           p.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n")
           PY
 
+      - name: Make manager APK load the live hosted admin panel
+        run: |
+          cat > dist/index.html <<'HTML'
+          <!doctype html>
+          <html lang="tr">
+            <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <meta name="theme-color" content="#14264b">
+              <title>Gecem Sanal Market Yönetim</title>
+              <style>
+                body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14264b;color:#fff;font:16px Arial,sans-serif;text-align:center}
+                main{padding:28px}a{display:inline-block;margin-top:16px;padding:12px 18px;border-radius:10px;background:#ffc928;color:#14264b;text-decoration:none;font-weight:bold}
+              </style>
+            </head>
+            <body>
+              <main>
+                <h2>Gecem Sanal Market Yönetim</h2>
+                <p>Güncel yönetim paneli açılıyor...</p>
+                <a href="https://kartalsimurg-pixel.github.io/jet-market/admin.html">Paneli aç</a>
+              </main>
+              <script>location.replace("https://kartalsimurg-pixel.github.io/jet-market/admin.html");</script>
+            </body>
+          </html>
+          HTML
+
       - name: Create Android project
         run: npx cap add android
 
