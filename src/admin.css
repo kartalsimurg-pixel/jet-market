@@ -199,3 +199,18 @@
  .courier-history-card>span{grid-column:1}
  .courier-history-card>strong{grid-column:2;grid-row:1/3}
 }
+
+/* Open the courier menu as a dedicated, full-width panel */
+.map-stage .right-drawer.menu-open{left:14px;right:14px;width:auto;max-width:none;z-index:950;box-shadow:0 12px 40px #14264b45}
+.map-stage .left-drawer.menu-obscured{visibility:hidden;pointer-events:none}
+.map-stage .right-drawer.menu-open .panel-heading{flex-direction:row;align-items:center}
+.map-stage .right-drawer.menu-open .courier-form{display:flex;flex-wrap:nowrap;align-items:center}
+.map-stage .right-drawer.menu-open .courier-form input{width:auto;flex:1}
+.map-stage .right-drawer.menu-open .courier-form button{width:auto}
+.map-stage .right-drawer.menu-open #courier-list{overflow:auto;flex:1}
+@media(max-width:650px){
+ .map-stage .right-drawer.menu-open{left:7px;right:7px;top:7px;bottom:7px;width:auto}
+ .map-stage .right-drawer.menu-open .panel-heading{flex-direction:row;align-items:center}
+ .map-stage .right-drawer.menu-open .courier-form{flex-wrap:wrap}
+ .map-stage .right-drawer.menu-open .courier-form input,.map-stage .right-drawer.menu-open .courier-form button{width:100%;flex-basis:100%}
+}
