@@ -625,3 +625,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 /* Show courier creation only inside the Kuryeler menu workspace */
 .map-stage .right-drawer:not(.menu-open) .courier-form{display:none!important}
 .map-stage .right-drawer.menu-open .courier-form{display:flex!important}
+
+/* Kurye listesinde yalnızca isimleri göster */
+.map-stage .right-drawer.menu-open .courier-row.courier-name-only{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;margin:0 0 8px;background:#fff;border:1px solid #e5eaf1;border-radius:12px;}
+.map-stage .right-drawer.menu-open .courier-name-only .courier-name-link{font-size:14px;text-decoration:none;flex:1;}
+.map-stage .right-drawer.menu-open .courier-name-only .courier-remove{flex:0 0 30px;}
