@@ -428,3 +428,103 @@ body{background:#f5f8fc!important;color:#24364b}
 .auth-card{background:#fff;border:1px solid #e2eaf0;box-shadow:0 12px 34px #31536b12}
 .auth-form button{background:#d9f1eb;color:#176b66}
 @media(max-width:760px){.admin-header{background:linear-gradient(110deg,#fff,#f0f7fb)}}
+
+
+/* Gecem Sanal Market - premium gece modu */
+:root{color-scheme:dark;background:#0b1220;color:#e6edf7}
+html,body{background:#0b1220!important;color:#e6edf7}
+.admin-shell{color:#e6edf7}
+.admin-header{background:linear-gradient(110deg,#111c30 0%,#172943 100%);border:1px solid #263a55;color:#f4f7fc;box-shadow:0 12px 32px #0005}
+.admin-brand h1{color:#f4f7fc}.admin-brand span{color:#a9b8cb}
+.brand-mark{background:linear-gradient(145deg,#f5c84b,#d9a927);color:#152238;border:1px solid #f7d777;box-shadow:0 5px 18px #0004}
+.live-indicator{background:#15382f;color:#83e0b8}
+.soft-button{background:#1b2a40!important;color:#dce7f5!important;border:1px solid #344963!important}
+.logout-button{background:#e7bd43!important;color:#182338!important}
+.stat-card{background:#142238;border:1px solid #293d57;box-shadow:0 7px 22px #0003}
+.stat-card:after{background:#e7bd4318}
+.stat-card span{color:#9aacc2}.stat-card strong{color:#f3f6fc}
+.map-stage{background:#111d2d;border:1px solid #2b405b;box-shadow:0 10px 30px #0004}
+.map-stage #delivery-map{filter:brightness(.78) saturate(.78)}
+.map-overlay-title{background:#14243aee;color:#eaf1fb;border:1px solid #344963;box-shadow:0 5px 20px #0005}
+.map-overlay-title b{color:#f0c64b}
+.map-stage .map-hint,.map-stage .map-legend{background:#14243aee;color:#c0cee0;box-shadow:0 3px 14px #0005}
+.orders-panel,.couriers-panel{background:#142238;border:1px solid #2a405b;box-shadow:0 12px 34px #0004}
+.panel-heading{background:#142238;color:#e6edf7;border-color:#293d56}
+.panel-heading h2{color:#f0f4fb}
+.eyebrow{color:#8fa4bd}
+.order-card{background:#192a42;border:1px solid #30455f;box-shadow:0 3px 12px #0002}
+.order-card:hover{background:#1d304b;border-color:#58708e;box-shadow:0 8px 22px #0004}
+.order-card h3,.order-total b{color:#f0f4fb}
+.order-top time,.customer-line,.address-line,.order-total,.order-bottom{color:#a7b7ca}
+.customer-line a{color:#8fc7f5}
+.order-items{border-color:#30445d}.order-items li{color:#d8e2ef}
+.status-pill{background:#4a3b1c;color:#f2d47a}
+.status-pill.done{background:#153d32;color:#8de0ba}
+.status-pill.cancel{background:#482629;color:#ffaaa5}
+.status-pill.route{background:#183a59;color:#9bcfff}
+.filter-select,.order-bottom select,.assign-select{background:#101c2d;border:1px solid #344a65;color:#e0e9f5}
+.assign-row{border-color:#30445d}
+.assign-button{background:#263d59;color:#f2d16a;border:1px solid #405b7a}
+.courier-form{background:transparent}
+.courier-form input,.auth-form input{background:#101c2d;border:1px solid #344a65;color:#edf3fb}
+.courier-form input::placeholder,.auth-form input::placeholder{color:#8093ab}
+.courier-form button{background:#e7bd43;color:#172338;box-shadow:0 5px 14px #0003}
+.courier-row{border-color:#2b4059}
+.courier-avatar{background:#263c58;color:#f0ce69}
+.courier-info b{color:#edf3fb}.courier-info span{color:#9eafc4}
+.courier-toggle{background:#173b31;color:#91dfb9;border:1px solid #285846}
+.courier-remove{background:#45272b;color:#ffaaa5}
+.courier-note{background:#101c2d;color:#9eb0c5;border-color:#2b4059}
+.courier-count{background:#3b321b;color:#f1d27b}
+.empty-state,.courier-empty{color:#a6b5c8}
+.left-drawer,.right-drawer{background:#142238f5;border-color:#344963;box-shadow:0 8px 28px #0006}
+.left-drawer .panel-heading,.right-drawer .panel-heading{background:#142238}
+.drawer-toggle{background:#1b2d45;color:#e5edf8;border-color:#3a506b}
+.drawer-toggle:hover{background:#263c58;border-color:#d8b64a}
+.left-drawer.is-collapsed .drawer-toggle,.right-drawer.is-collapsed .drawer-toggle,.map-stage .left-drawer.is-collapsed .drawer-toggle{background:#263b56!important;color:#f2d16a!important;border:1px solid #526985!important;box-shadow:0 4px 14px #0005}
+.admin-menu{background:#172941;border-color:#344963;box-shadow:0 12px 32px #0008}
+.admin-menu button{color:#e5edf7}
+.admin-menu button:hover,.admin-menu button:focus-visible{background:#263d59}
+.courier-overview{border-color:#30445d}
+.courier-overview h3,.courier-name-link,.courier-mini-stats b{color:#edf3fb}
+.courier-overview p,.courier-overview-cards span{color:#9aacc1}
+.courier-overview-cards>div{background:#192b43;border-color:#344963;box-shadow:0 3px 12px #0003}
+.courier-overview-cards b{color:#f1f5fb}
+.map-stage .right-drawer.menu-open{background:#111e30;border-color:#354b66;box-shadow:0 22px 65px #0009}
+.map-stage .right-drawer.menu-open>.panel-heading{background:linear-gradient(100deg,#172943,#203b5b);border-color:#354b66;color:#f0f4fb}
+.map-stage .right-drawer.menu-open>.panel-heading .eyebrow{color:#e8c34e}
+.map-stage .right-drawer.menu-open>.panel-heading h2{color:#f3f6fb}
+.map-stage .right-drawer.menu-open>.panel-heading .drawer-toggle{background:#263d59;border-color:#526985;color:#f4f6fa}
+.map-stage .right-drawer.menu-open .courier-form{background:#142238;border-color:#2b4059}
+.map-stage .right-drawer.menu-open .courier-form input{background:#101c2d;border-color:#344a65;color:#edf3fb}
+.map-stage .right-drawer.menu-open .courier-form button{background:#e7bd43;color:#172338;box-shadow:none}
+.map-stage .right-drawer.menu-open #courier-list{background:#111e30}
+.map-stage .right-drawer.menu-open .courier-row{background:#192b43;border-color:#344963;box-shadow:0 3px 12px #0003}
+.map-stage .right-drawer.menu-open .courier-row:hover{background:#203650;border-color:#526985}
+.map-stage .right-drawer.menu-open .courier-avatar{background:#3c3825;color:#f2d16a;box-shadow:inset 0 0 0 1px #76663b}
+.map-stage .right-drawer.menu-open .courier-name-link{color:#f0f4fb}
+.map-stage .right-drawer.menu-open .courier-toggle{background:#173b31;color:#91dfb9;border-color:#285846}
+.map-stage .right-drawer.menu-open .courier-remove{background:#45272b;color:#ffaaa5;border-color:#694044}
+.map-stage .right-drawer.menu-open .courier-note{background:#142238;color:#9eb0c5;border-color:#2b4059}
+.courier-state-line{color:#a7b7ca!important}
+.courier-mini-stats span{color:#9aacc1}
+.courier-detail-panel{background:#142238;border-color:#344963;box-shadow:0 24px 70px #0009}
+.courier-detail-head{border-color:#30445d}
+.courier-detail-head h2,.courier-history-title{color:#f0f4fb}
+.courier-detail-close{background:#45272b;color:#ffaaa5}
+.courier-detail-stats>div{background:#192b43;border-color:#344963}
+.courier-detail-stats span,.courier-history-card time,.courier-history-card span{color:#9aacc1}
+.courier-detail-stats b,.courier-history-card b{color:#f0f4fb}
+.courier-history-card{background:#192b43;border-color:#344963}
+.courier-history-count,.courier-payment-tag{background:#263b55;color:#c0cee0!important}
+.courier-empty{background:#192b43;border-color:#405773}
+.courier-empty b{color:#edf3fb}.courier-empty span{color:#9aacc1}
+.admin-footer{color:#8295ad}
+.auth-wrap{color:#e6edf7}.auth-card{background:#142238;border:1px solid #344963;box-shadow:0 12px 40px #0006}
+.auth-card h1,.auth-card h2{color:#f0f4fb}.auth-card p{color:#a7b7ca}
+.auth-form button{background:#e7bd43;color:#172338}
+.back-link{color:#91c9f5}
+.error-msg{color:#ffaaa5!important}
+button,select,input{color-scheme:dark}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e7bd4380;outline-offset:2px}
+@media(max-width:760px){.admin-header{background:linear-gradient(110deg,#111c30,#172943)}}
