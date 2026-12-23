@@ -8,8 +8,37 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&l
 let token = sessionStorage.getItem("gecem_admin_session") || "";
 let poller = null, knownOrders = new Set(), ordersCache = [], map = null, markers = [], selectedCourierId = null;
 const statuses = ["Yeni Sipariş","Onaylandı","Hazırlanıyor","Yola Çıktı","Teslim Edildi","İptal"];
-const readCouriers = () => { try { const list=JSON.parse(localStorage.getItem("gecem_admin_couriers") || "[]"); let changed=false; list.forEach((c,i)=>{if(!c.id){c.id="courier-"+i+"-"+String(c.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-");changed=true;}}); if(changed)localStorage.setItem("gecem_admin_couriers",JSON.stringify(list)); return list; } catch { return []; } };
-const saveCouriers = list => localStorage.setItem("gecem_admin_couriers", JSON.stringify(list));
+const COURIERS_KEY = "gecem_admin_couriers";
+const COURIERS_BACKUP_KEY = "gecem_admin_couriers_backup";
+const readCouriers = () => {
+  try {
+    let raw = localStorage.getItem(COURIERS_KEY);
+    if (!raw) {
+      raw = localStorage.getItem(COURIERS_BACKUP_KEY);
+      if (raw) localStorage.setItem(COURIERS_KEY, raw);
+    }
+    const list = JSON.parse(raw || "[]");
+    if (!Array.isArray(list)) return [];
+    let changed = false;
+    list.forEach((c,i) => {
+      if (!c.id) { c.id = "courier-" + i + "-" + String(c.name || "").toLowerCase().replace(/[^a-z0-9]+/g,"-"); changed = true; }
+    });
+    if (changed) saveCouriers(list);
+    return list;
+  } catch (error) {
+    console.error("Kurye kayıtları okunamadı:", error);
+    return [];
+  }
+};
+const saveCouriers = list => {
+  const raw = JSON.stringify(list);
+  localStorage.setItem(COURIERS_KEY, raw);
+  localStorage.setItem(COURIERS_BACKUP_KEY, raw);
+  if (localStorage.getItem(COURIERS_KEY) !== raw || localStorage.getItem(COURIERS_BACKUP_KEY) !== raw) {
+    throw new Error("Kurye kayıtları kalıcı olarak kaydedilemedi. Cihaz depolama alanını kontrol et.");
+  }
+  return true;
+};
 const readAssignments = () => { try { return JSON.parse(localStorage.getItem("gecem_order_courier_assignments") || "{}"); } catch { return {}; } };
 const saveAssignments = value => localStorage.setItem("gecem_order_courier_assignments",JSON.stringify(value));
 async function api(action, data = {}, auth = true) {
@@ -132,7 +161,7 @@ async function loadOrders(showNotice=false) {
 }
 async function dashboard(){
   stopPolling();map=null;markers=[];
-  root.innerHTML='<main class="admin-shell map-home"><header class="admin-header"><div class="admin-brand"><div class="admin-menu-wrap"><button type="button" class="brand-mark admin-menu-trigger" id="admin-menu-trigger" aria-label="Yönetim menüsünü aç" aria-expanded="false">G</button><nav class="admin-menu" id="admin-menu" hidden><button type="button" data-menu="couriers">Kuryeler</button><button type="button" data-menu="history">Geçmiş Siparişler</button><button type="button" data-menu="accounting">Muhasebe</button><button type="button" data-menu="settings">Ayarlar</button></nav></div><div><h1>Gecem Sanal Market</h1><span>Canlı sipariş ve kurye takip merkezi</span></div></div><div class="header-actions"><span class="live-indicator">● Canlı takip açık</span><button id="notify" class="soft-button">Bildirimleri aç</button><button id="refresh" class="soft-button">↻ Yenile</button><button id="logout" class="logout-button">Çıkış</button></div></header><section id="stats" class="stats-grid"></section><div class="map-stage"><div id="delivery-map"></div><div class="map-overlay-title"><b>BATMAN MERKEZ</b><span>Teslimat haritası</span></div><div class="map-hint" id="map-hint">Harita yükleniyor...</div><div class="map-legend"><span><i class="legend-dot market"></i> Market bölgesi</span><span><i class="legend-dot order"></i> Sipariş konumu</span></div><section class="orders-panel left-drawer"><div class="panel-heading"><div><span class="eyebrow">SİPARİŞ YÖNETİMİ</span><h2>Gelen siparişler</h2></div><div class="panel-controls"><select id="order-filter" class="filter-select"><option value="Aktif">Aktif Siparişler</option><option value="Geçmiş">Geçmiş Siparişler</option><option value="Tümü">Tüm Aktifler</option><option>Yeni Sipariş</option><option>Onaylandı</option><option>Hazırlanıyor</option><option>Yola Çıktı</option><option>İptal</option></select><button type="button" class="drawer-toggle" id="orders-toggle" aria-label="Sipariş panelini gizle">«</button></div></div><div id="orders-list" class="orders-list">Siparişler yükleniyor...</div></section><section class="courier-detail-panel" id="courier-detail" hidden></section><section class="couriers-panel right-drawer"><div class="panel-heading"><div><span class="eyebrow">SAHA EKİBİ</span><h2>👤 Kuryeler</h2></div><button type="button" class="drawer-toggle" id="couriers-toggle" aria-label="Kurye panelini gizle">»</button></div><form id="courier-form" class="courier-form"><input name="courierName" placeholder="Kurye adı soyadı" required maxlength="60"><button>+ Ekle</button></form><div id="courier-list"></div><p class="courier-note">Kurye kayıtları şu anda bu cihazda saklanır.</p></section></div><footer class="admin-footer"><span id="last-updated">Bağlanıyor...</span><span>Gecem Sanal Market · Yönetim Paneli</span></footer></main>';
+  root.innerHTML='<main class="admin-shell map-home"><header class="admin-header"><div class="admin-brand"><div class="admin-menu-wrap"><button type="button" class="brand-mark admin-menu-trigger" id="admin-menu-trigger" aria-label="Yönetim menüsünü aç" aria-expanded="false">G</button><nav class="admin-menu" id="admin-menu" hidden><button type="button" data-menu="couriers">Kuryeler</button><button type="button" data-menu="history">Geçmiş Siparişler</button><button type="button" data-menu="accounting">Muhasebe</button><button type="button" data-menu="settings">Ayarlar</button></nav></div><div><h1>Gecem Sanal Market</h1><span>Canlı sipariş ve kurye takip merkezi</span></div></div><div class="header-actions"><span class="live-indicator">● Canlı takip açık</span><button id="notify" class="soft-button">Bildirimleri aç</button><button id="refresh" class="soft-button">↻ Yenile</button><button id="logout" class="logout-button">Çıkış</button></div></header><section id="stats" class="stats-grid"></section><div class="map-stage"><div id="delivery-map"></div><div class="map-overlay-title"><b>BATMAN MERKEZ</b><span>Teslimat haritası</span></div><div class="map-hint" id="map-hint">Harita yükleniyor...</div><div class="map-legend"><span><i class="legend-dot market"></i> Market bölgesi</span><span><i class="legend-dot order"></i> Sipariş konumu</span></div><section class="orders-panel left-drawer"><div class="panel-heading"><div><span class="eyebrow">SİPARİŞ YÖNETİMİ</span><h2>Gelen siparişler</h2></div><div class="panel-controls"><select id="order-filter" class="filter-select"><option value="Aktif">Aktif Siparişler</option><option value="Geçmiş">Geçmiş Siparişler</option><option value="Tümü">Tüm Aktifler</option><option>Yeni Sipariş</option><option>Onaylandı</option><option>Hazırlanıyor</option><option>Yola Çıktı</option><option>İptal</option></select><button type="button" class="drawer-toggle" id="orders-toggle" aria-label="Sipariş panelini gizle">«</button></div></div><div id="orders-list" class="orders-list">Siparişler yükleniyor...</div></section><section class="courier-detail-panel" id="courier-detail" hidden></section><section class="couriers-panel right-drawer"><div class="panel-heading"><div><span class="eyebrow">SAHA EKİBİ</span><h2>👤 Kuryeler</h2></div><button type="button" class="drawer-toggle" id="couriers-toggle" aria-label="Kurye panelini gizle">»</button></div><form id="courier-form" class="courier-form"><input name="courierName" placeholder="Kurye adı soyadı" required maxlength="60"><button>+ Ekle</button></form><div id="courier-list"></div><p class="courier-note" id="courier-save-status"><span class="save-dot"></span> Kuryeler bu cihazda otomatik kaydedilir; sayfa yenilense de korunur.</p></section></div><footer class="admin-footer"><span id="last-updated">Bağlanıyor...</span><span>Gecem Sanal Market · Yönetim Paneli</span></footer></main>';
   const menuButton=root.querySelector("#admin-menu-trigger"), menu=root.querySelector("#admin-menu");
   menuButton.onclick=()=>{const open=menu.hidden;menu.hidden=!open;menuButton.setAttribute("aria-expanded",String(open));};
   menu.querySelectorAll("[data-menu]").forEach(item=>item.onclick=()=>{
@@ -161,7 +190,27 @@ async function dashboard(){
   root.querySelector("#order-filter").onchange=()=>renderOrders(ordersCache);
   root.querySelector("#orders-toggle").onclick=()=>{const panel=root.querySelector(".left-drawer"),hidden=panel.classList.toggle("is-collapsed");root.querySelector("#orders-toggle").textContent=hidden?"Siparişler »":"«";root.querySelector("#orders-toggle").setAttribute("aria-label",hidden?"Sipariş panelini göster":"Sipariş panelini gizle");setTimeout(()=>map?.invalidateSize(),220);};
   root.querySelector("#couriers-toggle").onclick=()=>{const panel=root.querySelector(".right-drawer");if(panel.classList.contains("menu-open")){panel.classList.remove("menu-open");root.querySelector(".left-drawer").classList.remove("menu-obscured");root.querySelector("#couriers-toggle").textContent="»";}else{const hidden=panel.classList.toggle("is-collapsed");root.querySelector("#couriers-toggle").textContent=hidden?"« Kuryeler":"»";}root.querySelector("#couriers-toggle").setAttribute("aria-label","Kurye panelini göster veya gizle");setTimeout(()=>map?.invalidateSize(),220);};
-  root.querySelector("#courier-form").onsubmit=e=>{e.preventDefault();const input=e.currentTarget.elements.courierName,name=input.value.trim();if(!name)return;const list=readCouriers();list.push({id:"courier-"+Date.now(),name,active:false});saveCouriers(list);input.value="";renderCouriers();};
+  root.querySelector("#courier-form").onsubmit=e=>{
+    e.preventDefault();
+    const form=e.currentTarget,input=form.elements.courierName,name=input.value.trim(),button=form.querySelector("button");
+    if(!name)return;
+    const list=readCouriers();
+    if(list.some(c=>String(c.name).trim().toLocaleLowerCase("tr-TR")===name.toLocaleLowerCase("tr-TR"))){
+      const status=root.querySelector("#courier-save-status");if(status)status.textContent="Bu kurye zaten kayıtlı.";return;
+    }
+    list.push({id:"courier-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),name,active:false,createdAt:new Date().toISOString()});
+    button.disabled=true;
+    try{
+      saveCouriers(list);
+      input.value="";
+      renderCouriers();
+      const status=root.querySelector("#courier-save-status");
+      if(status){status.innerHTML='<span class="save-dot"></span> Kaydedildi · '+new Date().toLocaleTimeString("tr-TR")+' · Yenilemede korunacak';status.classList.add("is-saved");}
+    }catch(error){
+      const status=root.querySelector("#courier-save-status");if(status){status.textContent=error.message;status.classList.add("save-error");}
+      alert(error.message);
+    }finally{button.disabled=false;input.focus();}
+  };
   const css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);
   const script=document.createElement("script");script.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";script.onload=()=>{initMap();refreshMap();};script.onerror=()=>{const m=document.querySelector("#map-hint");if(m)m.textContent="Harita servisine bağlanılamadı. Siparişler sol panelde görünür.";};document.head.appendChild(script);
   renderCouriers();await loadOrders();poller=setInterval(()=>loadOrders(true),20000);
