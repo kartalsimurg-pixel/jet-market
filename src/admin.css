@@ -95,3 +95,65 @@
     font-size:10px;
   }
 }
+
+
+/* Fix collapsed orders tab layout on mobile and desktop */
+.map-stage .left-drawer.is-collapsed{
+  display:block !important;
+  height:46px !important;
+  min-height:46px !important;
+  width:max-content !important;
+  max-width:calc(50% - 20px) !important;
+  bottom:auto !important;
+  overflow:visible !important;
+}
+.map-stage .left-drawer.is-collapsed .panel-heading{
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:center !important;
+  height:46px !important;
+  min-height:46px !important;
+  padding:4px 7px !important;
+  border:0 !important;
+}
+.map-stage .left-drawer.is-collapsed .panel-controls{
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:auto !important;
+}
+.map-stage .left-drawer.is-collapsed .drawer-toggle{
+  display:block !important;
+  width:auto !important;
+  min-width:108px !important;
+  height:36px !important;
+  flex:0 1 auto !important;
+  padding:0 12px !important;
+  border-radius:10px !important;
+  background:#14264b !important;
+  color:#ffc928 !important;
+  font-size:12px !important;
+  white-space:nowrap !important;
+}
+@media(max-width:650px){
+  .map-stage .left-drawer.is-collapsed{
+    top:10px !important;
+    height:40px !important;
+    min-height:40px !important;
+    max-width:calc(50% - 14px) !important;
+  }
+  .map-stage .left-drawer.is-collapsed .panel-heading{
+    height:40px !important;
+    min-height:40px !important;
+    flex-direction:row !important;
+    padding:3px 5px !important;
+  }
+  .map-stage .left-drawer.is-collapsed .drawer-toggle{
+    min-width:0 !important;
+    height:32px !important;
+    padding:0 9px !important;
+    font-size:10px !important;
+  }
+}
