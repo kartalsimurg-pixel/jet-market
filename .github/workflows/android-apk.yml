@@ -52,7 +52,7 @@ jobs:
           ]
           for permission in permissions:
               if permission not in s:
-                  s = s.replace("<application", permission + "\\n    <application", 1)
+                  s = s.replace("<application", permission + "\n    <application", 1)
           if not all(permission in s for permission in permissions):
               raise SystemExit("Konum izinleri AndroidManifest.xml dosyasına eklenemedi")
           p.write_text(s)
