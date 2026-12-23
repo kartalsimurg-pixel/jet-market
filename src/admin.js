@@ -175,10 +175,14 @@ async function dashboard(){
       panel.setAttribute("aria-label","Kuryeler ekranı");
       setTimeout(()=>{panel.scrollIntoView({behavior:"smooth",block:"nearest"});map?.invalidateSize();},100);
     }else if(choice==="history"){
-      const panel=root.querySelector(".left-drawer");panel.classList.remove("is-collapsed");
-      root.querySelector("#orders-toggle").textContent="«";
+      const panel=root.querySelector(".left-drawer");panel.classList.remove("is-collapsed");panel.classList.add("menu-open");
+      root.querySelector(".right-drawer").classList.remove("menu-open");
+      root.querySelector(".left-drawer .panel-heading h2").textContent="Geçmiş Siparişler";
+      root.querySelector(".left-drawer .eyebrow").textContent="SİPARİŞ ARŞİVİ";
+      root.querySelector("#orders-toggle").textContent="×";
+      root.querySelector("#orders-toggle").setAttribute("aria-label","Geçmiş sipariş ekranını kapat");
       root.querySelector("#order-filter").value="Geçmiş";renderOrders(ordersCache);
-      setTimeout(()=>map?.invalidateSize(),220);
+      setTimeout(()=>{panel.scrollIntoView({behavior:"smooth",block:"nearest"});map?.invalidateSize();},120);
     }else{
       alert(choice==="accounting"?"Muhasebe ekranını hazırlamak için gelir, gider ve tahsilat alanlarını netleştirelim.":"Ayarlar ekranını hazırlamak için değiştirilebilir mağaza ayarlarını belirleyelim.");
     }
@@ -188,7 +192,7 @@ async function dashboard(){
   root.querySelector("#refresh").onclick=()=>loadOrders();
   root.querySelector("#notify").onclick=async()=>{if(!("Notification" in window)){alert("Bu cihaz bildirimleri desteklemiyor.");return;}const p=await Notification.requestPermission();root.querySelector("#notify").textContent=p==="granted"?"Bildirimler açık":"Bildirim izni verilmedi";};
   root.querySelector("#order-filter").onchange=()=>renderOrders(ordersCache);
-  root.querySelector("#orders-toggle").onclick=()=>{const panel=root.querySelector(".left-drawer"),hidden=panel.classList.toggle("is-collapsed");root.querySelector("#orders-toggle").textContent=hidden?"Siparişler »":"«";root.querySelector("#orders-toggle").setAttribute("aria-label",hidden?"Sipariş panelini göster":"Sipariş panelini gizle");setTimeout(()=>map?.invalidateSize(),220);};
+  root.querySelector("#orders-toggle").onclick=()=>{const panel=root.querySelector(".left-drawer"),btn=root.querySelector("#orders-toggle");if(panel.classList.contains("menu-open")){panel.classList.remove("menu-open");root.querySelector(".left-drawer .panel-heading h2").textContent="Gelen siparişler";root.querySelector(".left-drawer .eyebrow").textContent="SİPARİŞ YÖNETİMİ";root.querySelector("#order-filter").value="Aktif";renderOrders(ordersCache);btn.textContent="«";btn.setAttribute("aria-label","Sipariş panelini gizle");}else{const hidden=panel.classList.toggle("is-collapsed");btn.textContent=hidden?"Siparişler »":"«";btn.setAttribute("aria-label",hidden?"Sipariş panelini göster":"Sipariş panelini gizle");}setTimeout(()=>map?.invalidateSize(),220);};
   root.querySelector("#couriers-toggle").onclick=()=>{const panel=root.querySelector(".right-drawer");if(panel.classList.contains("menu-open")){panel.classList.remove("menu-open");root.querySelector(".left-drawer").classList.remove("menu-obscured");root.querySelector("#couriers-toggle").textContent="»";}else{const hidden=panel.classList.toggle("is-collapsed");root.querySelector("#couriers-toggle").textContent=hidden?"« Kuryeler":"»";}root.querySelector("#couriers-toggle").setAttribute("aria-label","Kurye panelini göster veya gizle");setTimeout(()=>map?.invalidateSize(),220);};
   root.querySelector("#courier-form").onsubmit=e=>{
     e.preventDefault();
