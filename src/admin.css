@@ -365,3 +365,66 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
  .courier-note{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Fresh light theme: no dark surfaces */
+:root{color-scheme:light;font-family:Inter,"Segoe UI",Arial,sans-serif;color:#24364b;background:#f5f8fc}
+body{background:#f5f8fc!important;color:#24364b}
+.admin-header{background:linear-gradient(110deg,#ffffff 0%,#f0f7fb 100%);border:1px solid #dce8ef;color:#24364b;box-shadow:0 8px 24px #31536b12}
+.admin-brand h1{color:#20364b}
+.admin-brand span{color:#71869a}
+.brand-mark{background:linear-gradient(145deg,#d9f3ee,#bce8df);color:#176b66;border:1px solid #b9e2db;box-shadow:none}
+.live-indicator{color:#16836f;background:#e6f6f1}
+.soft-button{background:#fff!important;color:#31536b!important;border:1px solid #dce7ee!important}
+.logout-button{background:#e4f3f0!important;color:#176b66!important}
+.stat-card{background:#fff;border-color:#e2eaf0;box-shadow:0 5px 18px #31536b0a}
+.stat-card:after{background:#d8f1eb55}
+.stat-card span{color:#7b8da0}
+.stat-card strong{color:#25445a}
+.map-stage{background:#edf4f6;border-color:#dce8ed;box-shadow:0 8px 24px #31536b10}
+.map-overlay-title{background:#ffffffed;color:#29465a;border-color:#dce8ed;box-shadow:0 4px 16px #31536b12}
+.map-overlay-title b{color:#16877d}
+.map-stage .map-hint,.map-stage .map-legend{background:#ffffffed;color:#526b7c}
+.orders-panel,.couriers-panel{background:#fff;border-color:#e1eaf0}
+.panel-heading{background:#fff;color:#29445a}
+.panel-heading h2{color:#29445a}
+.eyebrow{color:#7e9aa7}
+.order-card{background:#fff;border-color:#e5edf1}
+.order-card:hover{border-color:#a9d8d0}
+.order-card h3,.order-total b{color:#29445a}
+.status-pill{background:#fff4d9;color:#946b16}
+.status-pill.done{background:#e5f6ef;color:#187b59}
+.status-pill.cancel{background:#fff0ef;color:#b54a43}
+.status-pill.route{background:#e8f3fb;color:#3476a4}
+.filter-select,.order-bottom select,.assign-select{background:#f8fbfd;border-color:#dce8ee;color:#38566a}
+.assign-button{background:#dff2ee;color:#176b66;border:1px solid #c4e7df}
+.courier-form input{background:#fbfdfe;border-color:#dce8ee;color:#29445a}
+.courier-form button{background:#d9f1eb;color:#176b66;box-shadow:none}
+.courier-avatar{background:#e3f3ef;color:#176b66}
+.courier-toggle{background:#e8f6ef;color:#187b59}
+.courier-remove{background:#fff1ef;color:#b54a43}
+.courier-note{background:#f5fafb;color:#6d8796;border-color:#e5eef1}
+.map-stage .right-drawer.menu-open{background:#f7fafc;border-color:#dce8ed}
+.map-stage .right-drawer.menu-open>.panel-heading{background:linear-gradient(100deg,#eaf6f4,#f2f8fb);color:#29445a;border-bottom:1px solid #dcebe9}
+.map-stage .right-drawer.menu-open>.panel-heading .eyebrow{color:#16877d}
+.map-stage .right-drawer.menu-open>.panel-heading h2{color:#29445a}
+.map-stage .right-drawer.menu-open>.panel-heading .drawer-toggle{background:#fff;border:1px solid #dce8ed;color:#3d6678}
+.map-stage .right-drawer.menu-open .courier-form{background:#fff;border-color:#e5eef1}
+.map-stage .right-drawer.menu-open .courier-form button{background:#d9f1eb;color:#176b66;box-shadow:none}
+.courier-overview h3,.courier-name-link,.courier-mini-stats b{color:#29445a}
+.courier-overview-cards>div{background:#fff;border-color:#e1eaf0;box-shadow:0 3px 12px #31536b08}
+.courier-overview-cards b{color:#29445a}
+.map-stage .right-drawer.menu-open .courier-row{background:#fff;border-color:#e3ecef;box-shadow:0 3px 12px #31536b08}
+.map-stage .right-drawer.menu-open .courier-avatar{background:#e3f3ef;color:#176b66;box-shadow:inset 0 0 0 1px #c7e6df}
+.map-stage .right-drawer.menu-open .courier-toggle{background:#e8f6ef;color:#187b59;border-color:#d4eadf}
+.courier-detail-panel{background:#fff;border-color:#dce8ed}
+.courier-detail-stats>div{background:#f6fafb;border-color:#e3ecef}
+.courier-detail-stats b{color:#29445a}
+.admin-menu{background:#fff;border-color:#dce8ed}
+.admin-menu button{color:#29445a}
+.admin-menu button:hover,.admin-menu button:focus-visible{background:#edf7f5}
+.drawer-toggle{background:#fff;color:#3b6375;border-color:#dce8ed}
+.left-drawer.is-collapsed .drawer-toggle,.right-drawer.is-collapsed .drawer-toggle,.map-stage .left-drawer.is-collapsed .drawer-toggle{background:#e2f2ef!important;color:#176b66!important;border:1px solid #c9e7e1!important;box-shadow:0 3px 12px #31536b12}
+.auth-card{background:#fff;border:1px solid #e2eaf0;box-shadow:0 12px 34px #31536b12}
+.auth-form button{background:#d9f1eb;color:#176b66}
+@media(max-width:760px){.admin-header{background:linear-gradient(110deg,#fff,#f0f7fb)}}
