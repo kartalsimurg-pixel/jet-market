@@ -1,0 +1,84 @@
+name: Build Android Admin APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-admin-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: |
+          npm install
+          npm install @capacitor/core @capacitor/android
+          npm install --save-dev @capacitor/cli
+
+      - name: Build website
+        env:
+          VITE_SUPABASE_URL: https://vphynlvdlagoamhkhbjy.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_74RCKHpXu7d5SJI5De5DaQ_zNMlG0Z3
+        run: npm run build
+
+      - name: Prepare admin app and unique application identity
+        run: |
+          cp dist/admin.html dist/index.html
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("capacitor.config.json")
+          config = json.loads(p.read_text())
+          config["appId"] = "com.gecemsanalmarket.admin"
+          config["appName"] = "Gecem Sanal Market Yönetim"
+          p.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\\n")
+          PY
+
+      - name: Create Android project
+        run: npx cap add android
+
+      - name: Add Android location permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          for permission in [
+              '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
+              '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />'
+          ]:
+              if permission not in s:
+                  s = s.replace("<application", permission + "\\n    <application", 1)
+          p.write_text(s)
+          PY
+
+      - name: Sync admin website into Android app
+        run: npx cap sync android
+
+      - name: Build admin APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload admin APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: gecem-market-admin-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
