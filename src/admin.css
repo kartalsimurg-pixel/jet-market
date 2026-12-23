@@ -646,3 +646,40 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .settings-switch{position:relative;width:48px;height:27px;flex:0 0 48px}.settings-switch input{opacity:0;width:0;height:0}.settings-switch span{position:absolute;inset:0;background:#cbd3df;border-radius:30px;cursor:pointer;transition:.2s}.settings-switch span:before{content:"";position:absolute;width:21px;height:21px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 4px #0002}.settings-switch input:checked+span{background:#1e9b70}.settings-switch input:checked+span:before{transform:translateX(21px)}
 body.admin-night{background:#0b1220!important;color:#e7edf7!important}body.admin-night .admin-shell{color:#e7edf7}body.admin-night .stat-card,body.admin-night .left-drawer,body.admin-night .right-drawer,body.admin-night .orders-panel,body.admin-night .couriers-panel{background:#172235f2;color:#e7edf7;border-color:#2b3b53}body.admin-night .stat-card span,body.admin-night .courier-note,body.admin-night .customer-line,body.admin-night .address-line{color:#a8b6ca}body.admin-night .order-card{background:#1d2b40;border-color:#34445c;color:#e7edf7}body.admin-night .order-total b,body.admin-night .order-number,body.admin-night .panel-heading h2{color:#e7edf7}body.admin-night .settings-workspace{background:#0e1727;color:#e7edf7}body.admin-night .settings-card{background:#172438;border-color:#2b3b53;color:#e7edf7}body.admin-night .settings-copy span{color:#a9b7cb}body.admin-night .settings-card>strong{color:#e7edf7}body.admin-night .settings-icon{background:#2b3546;color:#ffdc68}body.admin-night .settings-head{background:linear-gradient(125deg,#080e19,#162a48)}body.admin-night .accounting-workspace{background:#0e1727;color:#e7edf7}
 @media(max-width:650px){.settings-head{padding:20px 17px}.settings-head h2{font-size:21px}.settings-body{padding:0 12px 22px;margin:14px auto}.settings-card{padding:14px 12px;gap:10px}.settings-icon{width:36px;height:36px;flex-basis:36px}.settings-copy b{font-size:13px}.settings-copy span{font-size:11px}.settings-action{font-size:11px;padding:9px}.settings-card>strong{font-size:11px}}
+
+
+/* Ayarlar ekranı - tam ekran profesyonel düzen */
+.map-stage>.settings-workspace{position:fixed;z-index:1200;inset:0;width:100vw;height:100dvh;max-height:100dvh;border-radius:0;background:#f3f6fb;overflow-y:auto;overscroll-behavior:contain;color:#172641}
+.settings-head{position:sticky;top:0;z-index:2;min-height:150px;padding:30px max(24px,calc((100vw - 1120px)/2));align-items:center;background:radial-gradient(circle at 85% 15%,#3a5688 0,transparent 32%),linear-gradient(120deg,#101f3d,#203d6c);box-shadow:0 8px 24px #14264b22}
+.settings-head>div{max-width:850px}.settings-head .eyebrow{font-size:10px;letter-spacing:2px}.settings-head h2{font-size:30px;letter-spacing:-.5px;margin:8px 0}.settings-head p{font-size:13px;max-width:540px;line-height:1.65}
+.settings-close{width:46px;height:46px;flex:0 0 46px;border-radius:14px;font-size:30px;transition:background .2s,transform .2s}.settings-close:hover{background:#ffffff30;transform:rotate(90deg)}
+.settings-body{max-width:980px;margin:30px auto;padding:0 24px 48px;gap:16px}
+.settings-body:before{content:"GENEL AYARLAR";display:block;color:#8b98ac;font-size:10px;font-weight:900;letter-spacing:1.8px;padding:0 3px 1px}
+.settings-card{min-height:94px;padding:20px 22px;border:1px solid #e2e8f1;border-radius:17px;box-shadow:0 7px 22px #14264b08;transition:transform .18s,border-color .18s,box-shadow .18s}
+.settings-card:hover{transform:translateY(-1px);border-color:#cbd6e6;box-shadow:0 10px 26px #14264b12}
+.settings-icon{width:48px;height:48px;flex-basis:48px;border-radius:15px;background:linear-gradient(145deg,#fff6d9,#ffedac);color:#795900;font-size:23px}
+.settings-copy b{font-size:14px;font-weight:800;color:#1a2b49}.settings-copy span{max-width:600px;font-size:12px;line-height:1.65;color:#748198}
+.settings-action{min-width:132px;min-height:42px;border-radius:11px;background:#172b4d;box-shadow:0 4px 10px #14264b20;transition:background .2s}
+.settings-action:hover{background:#294875}
+.settings-switch{margin:0 5px}
+.settings-info{background:#fbfcfe}.settings-info .settings-icon{background:#eaf0f8;color:#37547e}.settings-card>strong{padding:8px 12px;border-radius:9px;background:#edf3fb;color:#35537d;font-size:12px}
+body.admin-night .map-stage>.settings-workspace{background:#0b1423;color:#e8eef8}
+body.admin-night .settings-head{background:radial-gradient(circle at 85% 15%,#263e63 0,transparent 32%),linear-gradient(120deg,#070d18,#132744)}
+body.admin-night .settings-body:before{color:#8fa1bb}
+body.admin-night .settings-card{background:#152238;border-color:#2b3c55;box-shadow:0 7px 22px #0002}
+body.admin-night .settings-copy b{color:#e8eef8}
+body.admin-night .settings-copy span{color:#a8b7cc}
+body.admin-night .settings-info{background:#111d30}
+body.admin-night .settings-card>strong{background:#263750;color:#d9e6f8}
+@media(max-width:650px){
+ .map-stage>.settings-workspace{inset:0;width:100vw;height:100dvh}
+ .settings-head{min-height:132px;padding:20px 17px}
+ .settings-head h2{font-size:25px}.settings-head p{font-size:11px;max-width:270px}
+ .settings-close{width:40px;height:40px;flex-basis:40px}
+ .settings-body{margin:20px auto;padding:0 13px 32px;gap:11px}
+ .settings-card{min-height:86px;padding:14px 12px;border-radius:14px;gap:10px}
+ .settings-icon{width:39px;height:39px;flex-basis:39px;border-radius:12px;font-size:19px}
+ .settings-copy b{font-size:12px}.settings-copy span{font-size:10px;line-height:1.5}
+ .settings-action{min-width:94px;min-height:38px;padding:8px 9px;font-size:10px}
+ .settings-card>strong{font-size:10px;padding:7px 8px}
+}
