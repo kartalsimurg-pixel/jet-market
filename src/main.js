@@ -99,7 +99,7 @@ function render() {
     '<div id="delivery-map"></div><p id="map-status" class="small">Harita yükleniyor...</p>'+
     '<label for="payment-method">Ödeme yöntemi</label><select id="payment-method" name="payment_method"><option value="Kapıda nakit">Kapıda nakit</option><option value="Kapıda kart">Kapıda kart</option></select>'+
     '<button class="submit" type="submit" '+(cart.length?"":"disabled")+'>Siparişi tamamla</button><p class="small">Siparişiniz doğrudan Gecem Sanal Market sistemine kaydedilir.</p></form>'+
-    '</section></div><div id="toast" class="toast" role="status"></div><footer><a class="footer-whatsapp" href="https://wa.me/'+WHATSAPP+'" target="_blank" rel="noreferrer">WhatsApp ile iletişim</a><p>© '+new Date().getFullYear()+' GECEM SANAL MARKET · İyi alışverişler.</p></footer>';
+    '</section></div><div id="toast" class="toast" role="status"></div><footer><a class="footer-whatsapp" href="https://wa.me/'+WHATSAPP+'" target="_blank" rel="noreferrer">WhatsApp ile iletişim</a><p><a href="/admin.html">Yönetici girişi</a></p><p>© '+new Date().getFullYear()+' GECEM SANAL MARKET · İyi alışverişler.</p></footer>';
 
   document.querySelectorAll(".product-image img").forEach(img => {
     img.addEventListener("error", () => {
