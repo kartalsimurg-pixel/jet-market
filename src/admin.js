@@ -194,7 +194,7 @@ async function dashboard(){
   const menuButton=root.querySelector("#admin-menu-trigger"), menu=root.querySelector("#admin-menu");
   menuButton.onclick=()=>{const open=menu.hidden;menu.hidden=!open;menuButton.setAttribute("aria-expanded",String(open));};
   menu.querySelectorAll("[data-menu]").forEach(item=>item.onclick=()=>{
-    const choice=item.dataset.menu;menu.hidden=true;menuButton.setAttribute("aria-expanded","false");
+    const choice=item.dataset.menu;menu.hidden=true;menuButton.setAttribute("aria-expanded","false");if(choice!=="accounting"){const accountingPanel=root.querySelector("#accounting-workspace");if(accountingPanel)accountingPanel.hidden=true;}
     if(choice==="couriers"){
       const panel=root.querySelector(".right-drawer");
       panel.classList.remove("is-collapsed");
@@ -213,7 +213,7 @@ async function dashboard(){
       root.querySelector("#order-filter").value="Geçmiş";renderOrders(ordersCache);
       setTimeout(()=>{panel.scrollIntoView({behavior:"smooth",block:"nearest"});map?.invalidateSize();},120);
     }else if(choice==="accounting"){
-      root.querySelector(".left-drawer").classList.remove("menu-open");root.querySelector(".right-drawer").classList.remove("menu-open");
+      root.querySelector(".left-drawer").classList.remove("menu-open","menu-obscured");root.querySelector(".right-drawer").classList.remove("menu-open");
       const panel=root.querySelector("#accounting-workspace");panel.hidden=false;renderAccounting();
     }else{
       alert("Ayarlar ekranı henüz hazırlanmadı.");
