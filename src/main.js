@@ -75,6 +75,7 @@ function render() {
     '<header class="top"><div class="top-inner"><a class="brand" href="#"><span>GECEM <b>SANAL MARKET</b></span></a><div class="header-actions"><button class="header-cart" id="top-cart" type="button">🛒 Sepetim (<span id="top-cart-count">'+cart.reduce((s,x)=>s+x.qty,0)+'</span>)</button></div></div></header>'+
     '<main><section class="hero"><div><p class="eyebrow">ALIŞVERİŞİN KOLAY YOLU</p><h1>İhtiyacın olan<br><span>kapında.</span></h1><p class="hero-copy">GECEM SANAL MARKET ile market alışverişini kolayca yap.</p></div><div class="hero-bag">🛒</div></section>'+
     '<section class="order-tracking" id="order-tracking"><div class="tracking-heading"><div><p class="eyebrow">SİPARİŞİN NEREDE?</p><h2>Sipariş Takibi</h2><p>Sipariş numaranı ve telefonunu girerek siparişinin durumunu anlık takip et.</p></div><span class="tracking-icon">⌖</span></div><form id="tracking-form" class="tracking-form"><input name="tracking_order_id" placeholder="Sipariş numarası (tam numara)" autocomplete="off" required><input name="tracking_phone" placeholder="Sipariş verirken kullandığın telefon" inputmode="tel" autocomplete="tel" required><button type="submit">Siparişimi Takip Et</button></form><div id="tracking-result" aria-live="polite"></div></section>'+
+    '<section class="order-history" id="order-history"><div class="tracking-heading"><div><p class="eyebrow">ÖNCEKİ ALIŞVERİŞLERİN</p><h2>Geçmiş Siparişlerim</h2><p>Telefon numaranı girerek daha önce verdiğin siparişleri görüntüle.</p></div><span class="tracking-icon">▤</span></div><form id="history-form" class="tracking-form history-form"><input name="history_phone" placeholder="Sipariş verirken kullandığın telefon" inputmode="tel" autocomplete="tel" required><button type="submit">Geçmiş Siparişleri Göster</button></form><div id="history-result" aria-live="polite"></div></section>'+
     (!configured ? '<div class="notice">Supabase bağlantısı henüz yapılandırılmadı. Lütfen biraz sonra tekrar deneyin.</div>' : '')+
     '<section class="section-head"><div><p class="eyebrow">GECEM SANAL MARKET</p><h2>Kategoriler</h2></div></section>'+
     '<nav class="categories" id="categories"><button data-category="all" class="'+(category==="all"?"selected":"")+'">Tümü</button>'+
@@ -121,6 +122,7 @@ function render() {
   document.querySelector("#backdrop").onclick = e => {if(e.target.id==="backdrop")closeCart();};
   document.querySelector("#checkout").onsubmit = sendOrder;
   document.querySelector("#tracking-form").onsubmit = lookupOrderTracking;
+  document.querySelector("#history-form").onsubmit = lookupOrderHistory;
   document.querySelectorAll("[data-remove]").forEach(b => b.onclick = () => {cart=cart.filter(x=>String(x.id)!==b.dataset.remove);render();openCart();});
 }
 
@@ -155,6 +157,29 @@ async function lookupOrderTracking(e) {
   if(trackingTimer)clearInterval(trackingTimer);
   if(!["Teslim Edildi","İptal"].includes(data.status)) trackingTimer=setInterval(()=>refreshTracking(orderId,phone),15000);
 }
+async function lookupOrderHistory(e) {
+  e?.preventDefault();
+  const form=document.querySelector("#history-form"), result=document.querySelector("#history-result");
+  if(!form||!result||!db)return;
+  const phone=String(form.elements.history_phone.value||"").trim();
+  const digits=phone.replace(/\\D/g,"");
+  if(digits.length<10){result.innerHTML='<p class="tracking-error">Lütfen geçerli telefon numaranı gir.</p>';return;}
+  result.innerHTML='<p class="tracking-loading">Geçmiş siparişlerin aranıyor...</p>';
+  const {data,error}=await db.rpc("track_market_orders_by_phone",{p_phone:phone});
+  if(error){console.error(error);result.innerHTML='<p class="tracking-error">Geçmiş siparişler şu anda alınamadı. Biraz sonra tekrar dene.</p>';return;}
+  renderOrderHistory(Array.isArray(data)?data:[]);
+}
+function renderOrderHistory(orders) {
+  const result=document.querySelector("#history-result");if(!result)return;
+  if(!orders.length){result.innerHTML='<p class="tracking-error">Bu telefon numarasıyla kayıtlı sipariş bulunamadı.</p>';return;}
+  result.innerHTML='<div class="history-list">'+orders.map(order=>{
+    const items=(order.items||[]).map(item=>'<div class="tracking-item"><span>'+esc(item.name||"Ürün")+' × '+esc(item.quantity)+'</span><b>'+money(Number(item.unit_price)*Number(item.quantity))+'</b></div>').join("");
+    const status=String(order.status||"");
+    const statusClass=status==="Teslim Edildi"?"delivered":status==="İptal"?"cancelled":"";
+    return '<article class="history-card"><div class="history-card-top"><div><small>SİPARİŞ TARİHİ</small><b>'+new Date(order.created_at).toLocaleString("tr-TR")+'</b></div><span class="tracking-status '+statusClass+'">'+esc(status)+'</span></div><div class="history-order-id">Sipariş No: '+esc(order.id)+'</div><div class="tracking-items">'+items+'</div><div class="history-card-bottom"><span>'+esc(order.payment_method||"")+'</span><b>'+money(order.total_amount)+'</b></div></article>';
+  }).join("")+'</div>';
+}
+
 async function refreshTracking(orderId,phone) {
   const {data,error}=await db.rpc("track_market_order",{p_order_id:orderId,p_phone:phone});
   if(!error&&data) {
