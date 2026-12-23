@@ -1,5 +1,7 @@
 
 import { createClient } from "@supabase/supabase-js";
+import { Capacitor } from "@capacitor/core";
+import { Geolocation } from "@capacitor/geolocation";
 import "./style.css";
 
 const env = import.meta.env;
@@ -143,14 +145,32 @@ function setupMap() {
   map=window.L.map("delivery-map").setView([37.25,38.5],8);
   window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"&copy; OpenStreetMap"}).addTo(map);
   map.on("click",e=>choosePoint(e.latlng.lat,e.latlng.lng));
-  document.querySelector("#find-location").onclick=()=>{
+  document.querySelector("#find-location").onclick=async()=>{
     const status=document.querySelector("#map-status");
-    if(!navigator.geolocation){status.textContent="Konum özelliği desteklenmiyor.";return;}
-    status.textContent="Konumunuz alınıyor...";
-    navigator.geolocation.getCurrentPosition(pos=>{
-      const lat=pos.coords.latitude,lng=pos.coords.longitude;
-      map.setView([lat,lng],16);choosePoint(lat,lng);
-    },()=>{status.textContent="Konum izni alınamadı. Haritadan seçin veya adresi elle yazın.";},{enableHighAccuracy:true,timeout:12000});
+    status.textContent="Konum izni isteniyor...";
+    try {
+      let coords;
+      if(Capacitor.isNativePlatform()) {
+        const permission=await Geolocation.requestPermissions();
+        if(permission.location!=="granted" && permission.coarseLocation!=="granted") {
+          status.textContent="Konum izni verilmedi. Telefon Ayarları > Uygulamalar > Gecem Sanal Market > İzinler bölümünden Konum iznini açın.";
+          return;
+        }
+        const position=await Geolocation.getCurrentPosition({enableHighAccuracy:true,timeout:20000});
+        coords=position.coords;
+      } else {
+        if(!navigator.geolocation) throw new Error("Bu cihaz konum özelliğini desteklemiyor.");
+        const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:20000,maximumAge:0}));
+        coords=position.coords;
+      }
+      map.setView([coords.latitude,coords.longitude],16);
+      choosePoint(coords.latitude,coords.longitude);
+    } catch(error) {
+      console.error("Konum alınamadı:",error);
+      status.textContent=error?.code===1
+        ? "Konum izni reddedildi. Telefon Ayarları > Uygulamalar > Gecem Sanal Market > İzinler bölümünden Konum iznini açın."
+        : "Konum alınamadı. Telefonun konumunu açıp tekrar deneyin veya haritadan konum seçin.";
+    }
   };
   setTimeout(()=>map.invalidateSize(),250);
 }
