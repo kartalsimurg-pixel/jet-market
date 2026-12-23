@@ -98,7 +98,7 @@ function render() {
     '<div class="map-actions"><button id="find-location" type="button">Konumumu bul</button><small>Haritaya dokunarak teslimat noktasını seçin.</small></div>'+
     '<div id="delivery-map"></div><p id="map-status" class="small">Harita yükleniyor...</p>'+
     '<label for="payment-method">Ödeme yöntemi</label><select id="payment-method" name="payment_method"><option value="Kapıda nakit">Kapıda nakit</option><option value="Kapıda kart">Kapıda kart</option></select>'+
-    '<button class="submit" type="submit" '+(cart.length?"":"disabled")+'>WhatsApp ile siparişi gönder</button><p class="small">Siparişiniz WhatsApp üzerinden işletmeye iletilir.</p></form>'+
+    '<button class="submit" type="submit" '+(cart.length?"":"disabled")+'>Siparişi tamamla</button><p class="small">Siparişiniz doğrudan Gecem Sanal Market sistemine kaydedilir.</p></form>'+
     '</section></div><div id="toast" class="toast" role="status"></div><footer><a class="footer-whatsapp" href="https://wa.me/'+WHATSAPP+'" target="_blank" rel="noreferrer">WhatsApp ile iletişim</a><p>© '+new Date().getFullYear()+' GECEM SANAL MARKET · İyi alışverişler.</p></footer>';
 
   document.querySelectorAll(".product-image img").forEach(img => {
@@ -193,18 +193,28 @@ document.head.appendChild(css);
   document.head.appendChild(script);
 }
 
-function sendOrder(e) {
-  e.preventDefault();if(!cart.length)return toast("Sepetiniz boş.");
+async function sendOrder(e) {
+  e.preventDefault();
+  if(!cart.length)return toast("Sepetiniz boş.");
   if(deliveryKm===null)return toast("Teslimat ücretini hesaplamak için haritadan konum seçin.");
-  const data=new FormData(e.currentTarget);
-  const name=String(data.get("customer_name")||"").trim(),phone=String(data.get("phone")||"").trim(),address=String(data.get("address")||"").trim();
+  const form=e.currentTarget, data=new FormData(form);
+  const name=String(data.get("customer_name")||"").trim(), phone=String(data.get("phone")||"").trim(), address=String(data.get("address")||"").trim();
   if(!name||!phone||!address)return toast("Lütfen teslimat bilgilerini doldurun.");
-  let msg="GECEM SANAL MARKET SİPARİŞİ\n\n";
-  cart.forEach(x=>{msg+=x.name+" x "+x.qty+" = "+money(x.price*x.qty)+"\n";});
-  msg+="\nÜrün toplamı: "+money(total())+"\nTeslimat mesafesi: "+deliveryKm.toFixed(1)+" km\nTeslimat ücreti: "+money(deliveryFee)+"\nGENEL TOPLAM: "+money(total()+deliveryFee)+"\n\nAd Soyad: "+name+"\nTelefon: "+phone+"\nAdres: "+address;
-  if(selectedCoords)msg+="\nHarita konumu: https://www.google.com/maps?q="+selectedCoords.lat+","+selectedCoords.lng;
-  msg+="\nÖdeme: "+String(data.get("payment_method"))+"\n\nSiparişimi tamamlamak istiyorum.";
-  window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer");
+  const button=form.querySelector('button[type="submit"]'); button.disabled=true; button.textContent="Sipariş kaydediliyor...";
+  try {
+    const {data:orderId,error}=await db.rpc("place_market_order",{
+      p_customer_name:name,p_phone:phone,
+      p_address:address+(selectedCoords?" | Konum: https://www.google.com/maps?q="+selectedCoords.lat+","+selectedCoords.lng:""),
+      p_payment_method:String(data.get("payment_method")||"Kapıda nakit"),
+      p_delivery_fee:deliveryFee,
+      p_items:cart.map(x=>({product_id:x.id,quantity:x.qty}))
+    });
+    if(error)throw error;
+    cart=[];saveCart();closeCart();render();toast("Siparişiniz alındı! Sipariş No: "+String(orderId).slice(0,8));
+  } catch(error) {
+    console.error("Sipariş kaydedilemedi:",error);toast("Sipariş kaydedilemedi. Lütfen tekrar deneyin.");
+    button.disabled=false;button.textContent="Siparişi tamamla";
+  }
 }
 
 async function load() {
