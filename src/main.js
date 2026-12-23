@@ -85,7 +85,7 @@ function render() {
         ? '<div class="product-quantity"><button type="button" data-dec="'+esc(p.id)+'" aria-label="Azalt">−</button><span>'+inCart.qty+'</span><button type="button" data-inc="'+esc(p.id)+'" aria-label="Arttır">+</button></div>'
         : '<button data-add="'+esc(p.id)+'">Ekle +</button>';
       return '<article class="product"><div class="product-image">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'">':'<span>🛍️</span>')+'</div>'+
-      '<div class="product-info"><h3>'+esc(p.name)+'</h3>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+
+      '<div class="product-info"><h3>'+esc(p.name)+'</h3>'+
       '<div class="product-bottom"><b>'+money(p.price)+'</b>'+quantityControl+'</div></div></article>';
     }).join("") : '<div class="empty">'+(configured?"Henüz ürün bulunamadı.":"Ürünleri görmek için Supabase bağlantısı gerekli.")+'</div>')+'</section></main>'+
 
