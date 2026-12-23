@@ -455,3 +455,18 @@ footer {
 .tracking-error,.tracking-loading{margin:14px 0 0;padding:12px;border-radius:10px;background:#fff5e8;color:#805300;font-size:13px}
 .tracking-cancelled{margin:24px 0;padding:18px;text-align:center;border-radius:12px;background:#fde8e8;color:#a12626;font-weight:800}
 @media(max-width:720px){.order-tracking{margin:18px 12px 32px;padding:18px;border-radius:16px}.tracking-heading h2{font-size:21px}.tracking-form{grid-template-columns:1fr}.tracking-form button{width:100%}.tracking-steps{gap:2px}.tracking-steps li{font-size:9px}.tracking-steps .step-dot{width:25px;height:25px}.tracking-steps li:before{top:12px}}
+
+
+/* Customer past order history */
+.order-history{max-width:1120px;margin:0 auto 48px;padding:26px;background:#fff;border:1px solid #e6eaf0;border-radius:20px;box-shadow:0 12px 35px rgba(20,38,75,.07)}
+.history-form{grid-template-columns:minmax(0,1fr) auto}
+.history-list{display:grid;gap:12px;margin-top:18px}
+.history-card{padding:18px;border:1px solid #e6eaf0;border-radius:15px;background:#fbfcfe}
+.history-card-top,.history-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.history-card-top small{display:block;color:#778399;font-size:10px;letter-spacing:.1em;margin-bottom:5px}
+.history-card-top>div>b{font-size:13px;color:#14264b}
+.history-order-id{margin-top:10px;color:#78849a;font-size:11px;overflow-wrap:anywhere}
+.history-card .tracking-items{margin-top:10px}
+.history-card-bottom{padding-top:12px;border-top:1px solid #e8edf3;font-size:13px}
+.history-card-bottom span{color:#68758a}
+@media(max-width:720px){.order-history{margin:0 12px 32px;padding:18px;border-radius:16px}.history-form{grid-template-columns:1fr}.history-form button{width:100%}.history-card{padding:14px}}
