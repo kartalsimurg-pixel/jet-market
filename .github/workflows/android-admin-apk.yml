@@ -44,7 +44,7 @@ jobs:
           p = Path("capacitor.config.json")
           config = json.loads(p.read_text())
           config["appId"] = "com.gecemsanalmarket.admin"
-          config["appName"] = "Gecem Sanal Market Yönetim"
+          config["appName"] = "Yönetim"
           p.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n")
           PY
 
@@ -57,7 +57,7 @@ jobs:
               <meta charset="UTF-8">
               <meta name="viewport" content="width=device-width, initial-scale=1.0">
               <meta name="theme-color" content="#14264b">
-              <title>Gecem Sanal Market Yönetim</title>
+              <title>Yönetim</title>
               <style>
                 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14264b;color:#fff;font:16px Arial,sans-serif;text-align:center}
                 main{padding:28px}a{display:inline-block;margin-top:16px;padding:12px 18px;border-radius:10px;background:#ffc928;color:#14264b;text-decoration:none;font-weight:bold}
@@ -65,7 +65,7 @@ jobs:
             </head>
             <body>
               <main>
-                <h2>Gecem Sanal Market Yönetim</h2>
+                <h2>Yönetim</h2>
                 <p>Güncel yönetim paneli açılıyor...</p>
                 <a href="https://kartalsimurg-pixel.github.io/jet-market/admin.html">Paneli aç</a>
               </main>
@@ -76,6 +76,39 @@ jobs:
 
       - name: Create Android project
         run: npx cap add android
+
+      - name: Create Simurg launcher icon
+        run: |
+          python3 -m pip install pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          from pathlib import Path
+          root = Path("android/app/src/main/res")
+          sizes = {"mipmap-mdpi":48,"mipmap-hdpi":72,"mipmap-xhdpi":96,"mipmap-xxhdpi":144,"mipmap-xxxhdpi":192}
+          S=512
+          im=Image.new("RGBA",(S,S),(0,0,0,0))
+          d=ImageDraw.Draw(im)
+          bg=(20,38,75,255); bird=(255,201,40,255)
+          d.rounded_rectangle((12,12,500,500),radius=112,fill=bg)
+          d.polygon([(248,294),(207,270),(157,245),(100,196),(70,130),(137,166),(190,190),(224,225),(256,208),(291,181),(355,145),(431,120),(397,188),(350,232),(304,260)],fill=bird)
+          d.polygon([(222,238),(170,202),(121,155),(160,169),(209,194),(251,222)],fill=bird)
+          d.polygon([(286,229),(337,184),(389,151),(362,202),(318,242)],fill=bird)
+          d.ellipse((210,222,314,324),fill=bird)
+          d.polygon([(278,239),(291,183),(315,144),(341,132),(329,158),(355,157),(330,179),(311,211),(310,256)],fill=bird)
+          d.polygon([(337,134),(378,125),(350,151)],fill=bird)
+          d.polygon([(233,291),(191,350),(155,414),(213,385),(253,339)],fill=bird)
+          d.polygon([(260,302),(248,382),(272,442),(291,375),(286,318)],fill=bird)
+          d.polygon([(282,292),(319,350),(371,401),(347,338),(306,292)],fill=bird)
+          d.ellipse((318,151,328,161),fill=bg)
+          for folder,size in sizes.items():
+              p=root/folder
+              p.mkdir(parents=True,exist_ok=True)
+              icon=im.resize((size,size),Image.Resampling.LANCZOS)
+              icon.save(p/"ic_launcher.png")
+              icon.save(p/"ic_launcher_round.png")
+          for p in [root/"mipmap-anydpi-v26"/"ic_launcher.xml", root/"mipmap-anydpi-v26"/"ic_launcher_round.xml"]:
+              if p.exists(): p.unlink()
+          PY
 
       - name: Add Android location permissions
         run: |
@@ -89,6 +122,8 @@ jobs:
           ]:
               if permission not in s:
                   s = s.replace("<application", permission + "\n    <application", 1)
+          if "ACCESS_FINE_LOCATION" not in s or "ACCESS_COARSE_LOCATION" not in s:
+              raise SystemExit("Konum izinleri eklenemedi")
           p.write_text(s)
           PY
 
@@ -104,7 +139,7 @@ jobs:
       - name: Upload admin APK
         uses: actions/upload-artifact@v4
         with:
-          name: gecem-market-admin-apk
+          name: gecem-yonetim-android-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
