@@ -620,3 +620,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .accounting-table-wrap{width:100%;overflow:auto}.accounting-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:11px}.accounting-table th{text-align:left;padding:11px 10px;color:#8fa4bd;background:#101c2d;font-weight:700}.accounting-table td{padding:12px 10px;border-top:1px solid #2b4059;color:#cbd7e6}.accounting-table td b{color:#f1d27b}
 .accounting-empty{padding:22px 10px;text-align:center;color:#91a5bd;font-size:12px}.accounting-disclaimer{margin:12px 2px 0}
 @media(max-width:760px){.accounting-workspace{inset:7px;border-radius:14px}.accounting-head{align-items:flex-start;padding:13px;gap:9px;flex-direction:column}.accounting-head h2{font-size:19px}.accounting-head p{font-size:10px}.accounting-head-actions{width:100%;gap:6px}.accounting-head-actions select{flex:1;min-width:0}.accounting-head-actions select,.accounting-head-actions button{height:37px;padding:0 9px;font-size:10px}.accounting-head-actions .accounting-close{flex:0 0 37px;width:37px}.accounting-content{padding:12px}.accounting-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.accounting-kpi{padding:13px;gap:6px}.accounting-kpi span{font-size:10px}.accounting-kpi b{font-size:19px}.accounting-kpi small{font-size:9px}.accounting-columns{grid-template-columns:1fr;gap:9px;margin-top:9px}.accounting-box{padding:13px}.accounting-ledger{margin-top:9px}.accounting-courier-list>div{grid-template-columns:1fr auto auto;gap:7px;font-size:10px}}
+
+
+/* Show courier creation only inside the Kuryeler menu workspace */
+.map-stage .right-drawer:not(.menu-open) .courier-form{display:none!important}
+.map-stage .right-drawer.menu-open .courier-form{display:flex!important}
