@@ -168,3 +168,34 @@
 .admin-menu button{width:100%;border:0;border-radius:9px;background:transparent;color:#14264b;text-align:left;padding:12px 13px;font-size:13px;font-weight:750;cursor:pointer}
 .admin-menu button:hover,.admin-menu button:focus-visible{background:#fff6d8;outline:none}
 @media(max-width:650px){.admin-menu{width:190px}.admin-menu button{padding:11px 10px;font-size:12px}}
+
+
+/* Courier profile, delivered orders and payment summaries */
+.courier-name-link{border:0;background:transparent;padding:0;color:#14264b;font:inherit;font-size:12px;font-weight:850;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#d7b42b;text-underline-offset:3px}
+.courier-name-link:hover{color:#9a7600}
+.courier-detail-panel{position:absolute;z-index:850;top:14px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 32px));max-height:calc(100% - 28px);overflow:auto;background:#fff;border:1px solid #e1e7f0;border-radius:16px;box-shadow:0 16px 48px #14264b45;padding:18px}
+.courier-detail-panel[hidden]{display:none}
+.courier-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #edf0f5;padding-bottom:12px}
+.courier-detail-head h2{margin:4px 0 0;font-size:20px}
+.courier-detail-close{width:34px;height:34px;border:0;border-radius:9px;background:#fff0f0;color:#a52c2c;font-size:23px;cursor:pointer}
+.courier-detail-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+.courier-detail-stats>div{background:#f5f7fb;border:1px solid #e8edf4;border-radius:11px;padding:12px}
+.courier-detail-stats span{display:block;min-height:30px;color:#748198;font-size:11px;line-height:1.35}
+.courier-detail-stats b{display:block;margin-top:6px;font-size:17px;color:#14264b}
+.courier-history-title{font-size:14px;margin:16px 0 8px}
+.courier-history-list{display:grid;gap:7px}
+.courier-history-card{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:11px;border:1px solid #e8edf4;border-radius:10px}
+.courier-history-card>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.courier-history-card b{font-size:11px}
+.courier-history-card time,.courier-history-card span{font-size:10px;color:#78849a}
+.courier-history-card strong{font-size:12px;white-space:nowrap}
+@media(max-width:650px){
+ .courier-detail-panel{top:8px;left:8px;transform:none;width:calc(100% - 16px);max-height:calc(100% - 16px);padding:13px}
+ .courier-detail-stats{gap:5px}
+ .courier-detail-stats>div{padding:8px}
+ .courier-detail-stats span{font-size:9px;min-height:28px}
+ .courier-detail-stats b{font-size:13px}
+ .courier-history-card{grid-template-columns:1fr auto;gap:5px}
+ .courier-history-card>span{grid-column:1}
+ .courier-history-card>strong{grid-column:2;grid-row:1/3}
+}
