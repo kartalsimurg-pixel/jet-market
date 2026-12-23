@@ -20,7 +20,7 @@ function readSavedCart() {
   } catch { return []; }
 }
 let categories = [], products = [], cart = readSavedCart(), category = "all", search = "";
-let map = null, marker = null, selectedCoords = null, deliveryKm = null, deliveryFee = 0;
+let map = null, marker = null, selectedCoords = null, deliveryKm = null, deliveryFee = 0, trackingTimer = null;
 
 const money = n => new Intl.NumberFormat("tr-TR", {style:"currency",currency:"TRY"}).format(Number(n || 0));
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -74,6 +74,7 @@ function render() {
   app.innerHTML =
     '<header class="top"><div class="top-inner"><a class="brand" href="#"><span>GECEM <b>SANAL MARKET</b></span></a><div class="header-actions"><button class="header-cart" id="top-cart" type="button">🛒 Sepetim (<span id="top-cart-count">'+cart.reduce((s,x)=>s+x.qty,0)+'</span>)</button></div></div></header>'+
     '<main><section class="hero"><div><p class="eyebrow">ALIŞVERİŞİN KOLAY YOLU</p><h1>İhtiyacın olan<br><span>kapında.</span></h1><p class="hero-copy">GECEM SANAL MARKET ile market alışverişini kolayca yap.</p></div><div class="hero-bag">🛒</div></section>'+
+    '<section class="order-tracking" id="order-tracking"><div class="tracking-heading"><div><p class="eyebrow">SİPARİŞİN NEREDE?</p><h2>Sipariş Takibi</h2><p>Sipariş numaranı ve telefonunu girerek siparişinin durumunu anlık takip et.</p></div><span class="tracking-icon">⌖</span></div><form id="tracking-form" class="tracking-form"><input name="tracking_order_id" placeholder="Sipariş numarası (tam numara)" autocomplete="off" required><input name="tracking_phone" placeholder="Sipariş verirken kullandığın telefon" inputmode="tel" autocomplete="tel" required><button type="submit">Siparişimi Takip Et</button></form><div id="tracking-result" aria-live="polite"></div></section>'+
     (!configured ? '<div class="notice">Supabase bağlantısı henüz yapılandırılmadı. Lütfen biraz sonra tekrar deneyin.</div>' : '')+
     '<section class="section-head"><div><p class="eyebrow">GECEM SANAL MARKET</p><h2>Kategoriler</h2></div></section>'+
     '<nav class="categories" id="categories"><button data-category="all" class="'+(category==="all"?"selected":"")+'">Tümü</button>'+
@@ -119,6 +120,7 @@ function render() {
   document.querySelector("#close-cart").onclick = closeCart;
   document.querySelector("#backdrop").onclick = e => {if(e.target.id==="backdrop")closeCart();};
   document.querySelector("#checkout").onsubmit = sendOrder;
+  document.querySelector("#tracking-form").onsubmit = lookupOrderTracking;
   document.querySelectorAll("[data-remove]").forEach(b => b.onclick = () => {cart=cart.filter(x=>String(x.id)!==b.dataset.remove);render();openCart();});
 }
 
@@ -136,6 +138,41 @@ function decrease(id) {
 function openCart(){document.querySelector("#backdrop").hidden=false;if(!map) {if(window.L)setupMap();} else setTimeout(()=>map.invalidateSize(),150);}
 function closeCart(){document.querySelector("#backdrop").hidden=true;}
 function toast(msg){const e=document.querySelector("#toast");e.textContent=msg;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600);}
+async function lookupOrderTracking(e) {
+  e?.preventDefault();
+  const form=document.querySelector("#tracking-form"), result=document.querySelector("#tracking-result");
+  if(!form||!result)return;
+  const orderId=String(form.elements.tracking_order_id.value||"").trim();
+  const phone=String(form.elements.tracking_phone.value||"").trim();
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId)) {
+    result.innerHTML='<p class="tracking-error">Lütfen sipariş numarasının tamamını girin.</p>';return;
+  }
+  result.innerHTML='<p class="tracking-loading">Sipariş bilgisi kontrol ediliyor...</p>';
+  const {data,error}=await db.rpc("track_market_order",{p_order_id:orderId,p_phone:phone});
+  if(error) { console.error(error);result.innerHTML='<p class="tracking-error">Takip bilgisi şu anda alınamadı. Biraz sonra tekrar deneyin.</p>';return; }
+  if(!data) { result.innerHTML='<p class="tracking-error">Sipariş bulunamadı. Sipariş numarasını ve telefon numaranı kontrol et.</p>';return; }
+  renderTrackingResult(data);
+  if(trackingTimer)clearInterval(trackingTimer);
+  if(!["Teslim Edildi","İptal"].includes(data.status)) trackingTimer=setInterval(()=>refreshTracking(orderId,phone),15000);
+}
+async function refreshTracking(orderId,phone) {
+  const {data,error}=await db.rpc("track_market_order",{p_order_id:orderId,p_phone:phone});
+  if(!error&&data) {
+    renderTrackingResult(data);
+    if(["Teslim Edildi","İptal"].includes(data.status)&&trackingTimer){clearInterval(trackingTimer);trackingTimer=null;}
+  }
+}
+function renderTrackingResult(order) {
+  const result=document.querySelector("#tracking-result");if(!result)return;
+  const steps=["Yeni Sipariş","Onaylandı","Hazırlanıyor","Yola Çıktı","Teslim Edildi"];
+  const cancelled=order.status==="İptal", current=steps.indexOf(order.status);
+  const timeline=cancelled
+    ? '<div class="tracking-cancelled">✕ Sipariş iptal edildi</div>'
+    : '<ol class="tracking-steps">'+steps.map((step,i)=>'<li class="'+(i<current?"completed":i===current?"current":"")+'"><span class="step-dot">'+(i<current?"✓":i+1)+'</span><span>'+step+'</span></li>').join("")+'</ol>';
+  const items=(order.items||[]).map(item=>'<div class="tracking-item"><span>'+esc(item.name||"Ürün")+' × '+esc(item.quantity)+'</span><b>'+money(Number(item.unit_price)*Number(item.quantity))+'</b></div>').join("");
+  result.innerHTML='<div class="tracking-card"><div class="tracking-card-head"><div><small>SİPARİŞ NUMARASI</small><b>#'+esc(order.id)+'</b></div><span class="tracking-status '+(cancelled?"cancelled":order.status==="Teslim Edildi"?"delivered":"")+'">'+esc(order.status)+'</span></div>'+timeline+'<div class="tracking-meta"><span>Sipariş tarihi</span><b>'+new Date(order.created_at).toLocaleString("tr-TR")+'</b></div><div class="tracking-items"><b>Sipariş içeriği</b>'+items+'</div><div class="tracking-total"><span>Toplam tutar</span><b>'+money(order.total_amount)+'</b></div><p class="tracking-refresh-note">'+(cancelled||order.status==="Teslim Edildi"?"Sipariş süreci tamamlandı.":"Durum 15 saniyede bir otomatik güncellenir.")+'</p></div>';
+}
+
 
 function choosePoint(lat,lng) {
   selectedCoords={lat,lng};
@@ -210,7 +247,9 @@ async function sendOrder(e) {
       p_items:cart.map(x=>({product_id:x.id,quantity:x.qty}))
     });
     if(error)throw error;
-    cart=[];saveCart();closeCart();render();toast("Siparişiniz alındı! Sipariş No: "+String(orderId).slice(0,8));
+    cart=[];saveCart();closeCart();render();toast("Siparişiniz alındı! Tam sipariş numaranız takip alanına eklendi.");
+    const trackingForm=document.querySelector("#tracking-form");
+    if(trackingForm){trackingForm.elements.tracking_order_id.value=String(orderId);trackingForm.elements.tracking_phone.value=phone;document.querySelector("#order-tracking")?.scrollIntoView({behavior:"smooth",block:"center"});lookupOrderTracking();}
   } catch(error) {
     console.error("Sipariş kaydedilemedi:",error);toast("Sipariş kaydedilemedi. Lütfen tekrar deneyin.");
     button.disabled=false;button.textContent="Siparişi tamamla";
