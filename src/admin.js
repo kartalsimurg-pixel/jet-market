@@ -144,7 +144,7 @@ function renderCouriers(){
   const activeCount=list.filter(c=>c.active).length;
   const deliveredTotal=assignedOrders.filter(o=>o.status==="Teslim Edildi").length;
   const counts=list.map(c=>({id:c.id,on:assignedOrders.filter(o=>assignments[String(o.id)]===c.id&&o.status==="Yola Çıktı").length,done:assignedOrders.filter(o=>assignments[String(o.id)]===c.id&&o.status==="Teslim Edildi").length}));
-  el.innerHTML=list.length?list.map((c,i)=>'<div class="courier-row courier-name-only"><button type="button" class="courier-name-link" data-courier-detail="'+esc(c.id)+'">'+esc(c.name)+'</button><button class="courier-remove" data-remove="'+i+'" aria-label="Kurye sil">×</button></div>').join(""):'<div class="courier-empty">Henüz kurye eklenmedi.</div>';
+  el.innerHTML=list.length?list.map((c,i)=>'<div class="courier-row courier-name-only"><button type="button" class="courier-name-link" data-courier-detail="'+esc(c.id)+'">'+esc(c.name)+'</button></div>').join(""):'<div class="courier-empty">Henüz kurye eklenmedi.</div>';
   el.querySelectorAll("[data-courier-detail]").forEach(b=>b.onclick=()=>renderCourierDetail(b.dataset.courierDetail));
   el.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>{const a=readCouriers();a[Number(b.dataset.toggle)].active=!a[Number(b.dataset.toggle)].active;saveCouriers(a);renderCouriers();});
   el.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{const a=readCouriers();a.splice(Number(b.dataset.remove),1);saveCouriers(a);renderCouriers();if(selectedCourierId&&!a.some(c=>c.id===selectedCourierId)){const p=root.querySelector("#courier-detail");if(p)p.hidden=true;selectedCourierId=null;}});
