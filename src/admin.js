@@ -133,9 +133,13 @@ async function dashboard(){
   menu.querySelectorAll("[data-menu]").forEach(item=>item.onclick=()=>{
     const choice=item.dataset.menu;menu.hidden=true;menuButton.setAttribute("aria-expanded","false");
     if(choice==="couriers"){
-      const panel=root.querySelector(".right-drawer");panel.classList.remove("is-collapsed");
-      root.querySelector("#couriers-toggle").textContent="»";
-      setTimeout(()=>map?.invalidateSize(),220);
+      const panel=root.querySelector(".right-drawer");
+      panel.classList.remove("is-collapsed");
+      panel.classList.add("menu-open");
+      root.querySelector(".left-drawer").classList.add("menu-obscured");
+      root.querySelector("#couriers-toggle").textContent="×";
+      panel.setAttribute("aria-label","Kuryeler ekranı");
+      setTimeout(()=>{panel.scrollIntoView({behavior:"smooth",block:"nearest"});map?.invalidateSize();},100);
     }else if(choice==="history"){
       const panel=root.querySelector(".left-drawer");panel.classList.remove("is-collapsed");
       root.querySelector("#orders-toggle").textContent="«";
@@ -151,7 +155,7 @@ async function dashboard(){
   root.querySelector("#notify").onclick=async()=>{if(!("Notification" in window)){alert("Bu cihaz bildirimleri desteklemiyor.");return;}const p=await Notification.requestPermission();root.querySelector("#notify").textContent=p==="granted"?"Bildirimler açık":"Bildirim izni verilmedi";};
   root.querySelector("#order-filter").onchange=()=>renderOrders(ordersCache);
   root.querySelector("#orders-toggle").onclick=()=>{const panel=root.querySelector(".left-drawer"),hidden=panel.classList.toggle("is-collapsed");root.querySelector("#orders-toggle").textContent=hidden?"Siparişler »":"«";root.querySelector("#orders-toggle").setAttribute("aria-label",hidden?"Sipariş panelini göster":"Sipariş panelini gizle");setTimeout(()=>map?.invalidateSize(),220);};
-  root.querySelector("#couriers-toggle").onclick=()=>{const panel=root.querySelector(".right-drawer"),hidden=panel.classList.toggle("is-collapsed");root.querySelector("#couriers-toggle").textContent=hidden?"« Kuryeler":"»";root.querySelector("#couriers-toggle").setAttribute("aria-label",hidden?"Kurye panelini göster":"Kurye panelini gizle");setTimeout(()=>map?.invalidateSize(),220);};
+  root.querySelector("#couriers-toggle").onclick=()=>{const panel=root.querySelector(".right-drawer");if(panel.classList.contains("menu-open")){panel.classList.remove("menu-open");root.querySelector(".left-drawer").classList.remove("menu-obscured");root.querySelector("#couriers-toggle").textContent="»";}else{const hidden=panel.classList.toggle("is-collapsed");root.querySelector("#couriers-toggle").textContent=hidden?"« Kuryeler":"»";}root.querySelector("#couriers-toggle").setAttribute("aria-label","Kurye panelini göster veya gizle");setTimeout(()=>map?.invalidateSize(),220);};
   root.querySelector("#courier-form").onsubmit=e=>{e.preventDefault();const input=e.currentTarget.elements.courierName,name=input.value.trim();if(!name)return;const list=readCouriers();list.push({id:"courier-"+Date.now(),name,active:false});saveCouriers(list);input.value="";renderCouriers();};
   const css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);
   const script=document.createElement("script");script.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";script.onload=()=>{initMap();refreshMap();};script.onerror=()=>{const m=document.querySelector("#map-hint");if(m)m.textContent="Harita servisine bağlanılamadı. Siparişler sol panelde görünür.";};document.head.appendChild(script);
