@@ -528,3 +528,18 @@ html,body{background:#0b1220!important;color:#e6edf7}
 button,select,input{color-scheme:dark}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e7bd4380;outline-offset:2px}
 @media(max-width:760px){.admin-header{background:linear-gradient(110deg,#111c30,#172943)}}
+
+/* Dedicated history screen, opened from the logo menu */
+.map-stage .left-drawer.menu-open{width:min(620px,58vw);max-width:calc(100% - 28px);background:#111e30;border-color:#354b66;box-shadow:0 22px 65px #0009;z-index:900}
+.map-stage .left-drawer.menu-open>.panel-heading{background:linear-gradient(100deg,#172943,#203b5b);border-color:#354b66;color:#f0f4fb;position:sticky;top:0;z-index:2}
+.map-stage .left-drawer.menu-open>.panel-heading .eyebrow{color:#e8c34e}
+.map-stage .left-drawer.menu-open>.panel-heading h2{color:#f3f6fb}
+.map-stage .left-drawer.menu-open>.panel-heading .drawer-toggle{background:#263d59;border-color:#526985;color:#f4f6fa}
+.map-stage .left-drawer.menu-open .orders-list{padding:8px 14px 18px;max-height:none}
+.map-stage .left-drawer.menu-open .order-card{background:#192b43;border-color:#344963;box-shadow:0 5px 16px #0003;padding:15px;margin:12px 0}
+.map-stage .left-drawer.menu-open .order-card h3,.map-stage .left-drawer.menu-open .order-total b{color:#f0f4fb}
+.map-stage .left-drawer.menu-open .order-items{border-color:#30445d}
+.map-stage .left-drawer.menu-open .order-items li{color:#d8e2ef}
+.map-stage .left-drawer.menu-open .customer-line,.map-stage .left-drawer.menu-open .address-line,.map-stage .left-drawer.menu-open .order-top time,.map-stage .left-drawer.menu-open .order-total,.map-stage .left-drawer.menu-open .order-bottom{color:#a7b7ca}
+.map-stage .left-drawer.menu-open .assign-row{border-color:#30445d}
+@media(max-width:650px){.map-stage .left-drawer.menu-open{width:calc(100% - 24px);max-width:calc(100% - 24px);left:12px;right:12px}.map-stage .left-drawer.menu-open .orders-list{padding:6px 9px 14px}.map-stage .left-drawer.menu-open .order-card{padding:12px}}
