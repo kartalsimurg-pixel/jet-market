@@ -91,8 +91,8 @@ function refreshMap(){
     let lng=Number(o.longitude ?? o.lng ?? o.delivery_longitude);
     // Customer checkout stores the selected point in the address as a Google Maps URL.
     if((!Number.isFinite(lat)||!Number.isFinite(lng)||lat===0||lng===0)){
-      const match=address.match(/[?&](?:q|query|ll)=(-?\\d+(?:\\.\\d+)?)[,%2C]+(-?\\d+(?:\\.\\d+)?)/i)
-        || address.match(/@(-?\\d+(?:\\.\\d+)?),(-?\\d+(?:\\.\\d+)?)/);
+      const match=address.match(/[?&](?:q|query|ll)=(-?\d+(?:\.\d+)?)[,%2C]+(-?\d+(?:\.\d+)?)/i)
+        || address.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
       if(match){lat=Number(match[1]);lng=Number(match[2]);}
     }
     if(Number.isFinite(lat)&&Number.isFinite(lng)&&lat>0&&lng>0&&lat<90&&lng<180){
