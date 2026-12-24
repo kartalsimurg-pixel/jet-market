@@ -82,15 +82,33 @@ function initMap(){
 function refreshMap(){
   if(!map)return;
   markers.forEach(m=>map.removeLayer(m));markers=[];
-  ordersCache.filter(o=>o.status!=="Teslim Edildi").forEach(o=>{
-    const lat=Number(o.latitude ?? o.lat ?? o.delivery_latitude), lng=Number(o.longitude ?? o.lng ?? o.delivery_longitude);
-    if(Number.isFinite(lat)&&Number.isFinite(lng)&&lat>0&&lng>0){
-      const marker=L.marker([lat,lng]).addTo(map).bindPopup('<b>Sipariş #'+esc(String(o.id).slice(0,8))+'</b><br>'+esc(o.customer_name||"Müşteri")+'<br>'+esc(o.address||""));
-      markers.push(marker);
+  const assignments=readAssignments(),couriers=readCouriers();
+  const activeOrders=ordersCache.filter(o=>!["Teslim Edildi","İptal"].includes(String(o.status||"")));
+  let missing=0;
+  activeOrders.forEach(o=>{
+    const address=String(o.address||"");
+    let lat=Number(o.latitude ?? o.lat ?? o.delivery_latitude);
+    let lng=Number(o.longitude ?? o.lng ?? o.delivery_longitude);
+    // Customer checkout stores the selected point in the address as a Google Maps URL.
+    if((!Number.isFinite(lat)||!Number.isFinite(lng)||lat===0||lng===0)){
+      const match=address.match(/[?&](?:q|query|ll)=(-?\\d+(?:\\.\\d+)?)[,%2C]+(-?\\d+(?:\\.\\d+)?)/i)
+        || address.match(/@(-?\\d+(?:\\.\\d+)?),(-?\\d+(?:\\.\\d+)?)/);
+      if(match){lat=Number(match[1]);lng=Number(match[2]);}
     }
+    if(Number.isFinite(lat)&&Number.isFinite(lng)&&lat>0&&lng>0&&lat<90&&lng<180){
+      const courierId=assignments[String(o.id)]||"";
+      const courier=couriers.find(c=>c.id===courierId);
+      const popup='<div class="order-map-popup"><b>Sipariş #'+esc(String(o.id).slice(0,8))+'</b><br><b>'+esc(o.customer_name||"Müşteri")+'</b><br>'+esc(o.status||"Yeni Sipariş")+'<br>'+esc(courier?"Kurye: "+courier.name:"Kurye atanmadı")+'<br>'+esc(address.split(" | Konum:")[0]||"Adres belirtilmedi")+'</div>';
+      const marker=L.marker([lat,lng]).addTo(map).bindPopup(popup);
+      markers.push(marker);
+    }else missing++;
   });
   const count=markers.length, info=document.querySelector("#map-hint");
-  if(info)info.textContent=count ? count+" sipariş konumu haritada gösteriliyor." : "Sipariş işaretleri, siparişe konum koordinatı kaydedildiğinde haritada görünür.";
+  if(info)info.textContent=count
+    ? count+" aktif sipariş haritada gösteriliyor."+ (missing?" "+missing+" siparişin konumu seçilmemiş.":"")
+    : activeOrders.length
+      ? "Aktif sipariş var ancak konum seçilmemiş. Müşterinin sipariş verirken haritadan nokta seçmesi gerekiyor."
+      : "Şu anda aktif sipariş bulunmuyor.";
 }
 function renderStats(data){
   const today=new Date().toLocaleDateString("tr-TR");
